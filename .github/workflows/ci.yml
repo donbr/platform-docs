@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+      - name: Set up Python
+        run: uv python install
+      - name: Install dependencies
+        run: uv sync --frozen --group dev
+      - name: Check generated architecture evidence
+        run: python3 scripts/document_architecture.py check
+      - name: Run offline test suite
+        run: uv run pytest tests/ --ignore=tests/test_mcp_server.py -v

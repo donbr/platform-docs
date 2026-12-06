@@ -20,12 +20,14 @@ uv sync
 cp .env.example .env
 # Edit .env with your Qdrant and OpenAI credentials
 
-# 3. Run the ETL pipeline
-uv run scripts/download_llms_raw.py    # Download documentation
-uv run scripts/split_llms_pages.py     # Split into pages
-uv run scripts/upload_to_qdrant.py     # Upload with OpenAI embeddings
-# OR
-uv run scripts/upload_to_qdrant_fastembed.py  # Upload with free FastEmbed
+# 3. Run the ETL pipeline (manual CLI for initial setup; for blue-green production refreshes with alias promotion, use Kestra prod_refresh below)
+uv run scripts/download_llms_raw.py           # Stage 1: Download llms.txt sources
+uv run scripts/split_llms_pages.py            # Stage 2: Split into pages
+uv run scripts/fetch_sitemap_pages.py         # Stage 2b: Fetch sitemap sources (Zep)
+# Stage 3: Upload to the default collections queried by the MCP servers (split Anthropic to avoid OpenAI 5M TPM limits)
+uv run scripts/upload_to_qdrant.py --batch-size 25 --workers 2
+# OR free FastEmbed:
+uv run scripts/upload_to_qdrant_fastembed.py --batch-size 25 --workers 2
 ```
 
 ## Project Structure
@@ -38,10 +40,14 @@ platform-docs/
 ├── scripts/
 │   ├── download_llms_raw.py     # Stage 1: Download llms.txt files
 │   ├── split_llms_pages.py      # Stage 2: Parse into pages
+│   ├── fetch_sitemap_pages.py   # Stage 2b: Fetch sitemap sources (Zep)
 │   ├── upload_to_qdrant.py      # Stage 3a: Upload with OpenAI
-│   └── upload_to_qdrant_fastembed.py  # Stage 3b: Upload with FastEmbed
+│   ├── upload_to_qdrant_fastembed.py  # Stage 3b: Upload with FastEmbed
+│   └── document_architecture.py # Deterministic AST architecture extractor
+├── docs/
+│   └── architecture/            # Generated architecture evidence & diagrams
 ├── tests/
-│   └── test_mcp_server.py       # In-memory MCP tests
+│   └── test_mcp_server.py       # Live in-memory MCP tests (+ offline unit tests)
 ├── spikes/                      # Orchestration proofs-of-concept
 │   ├── kestra/                  # Kestra flow + local stack (chosen orchestrator)
 │   └── prefect/                 # Prefect equivalent (for the head-to-head)
@@ -59,12 +65,21 @@ platform-docs/
 |-------|--------|--------|
 | **Download** | `download_llms_raw.py` | `data/raw/{source}/llms-full.txt` |
 | **Split** | `split_llms_pages.py` | `data/interim/pages/{source}/*.json` |
+| **Fetch Sitemap** | `fetch_sitemap_pages.py` | `data/interim/pages/{source}/*.json` (Zep) |
 | **Upload** | `upload_to_qdrant.py` | Qdrant `platform-docs` collection |
 | **Upload (Free)** | `upload_to_qdrant_fastembed.py` | Qdrant `platform-docs-fastembed` collection |
 
-## Orchestration (Kestra)
+## Orchestration (Kestra) — Recommended Production Path
 
-The ETL can run **unattended** under [Kestra](https://kestra.io) — the chosen orchestrator after a hands-on evaluation against Prefect. A validated, local proof-of-concept lives in [`spikes/kestra/`](spikes/kestra/README.md): it runs download → split → upload → **verify gate** → alias promote, with retries, run history in Postgres, and optional Google Drive reporting. It writes to **sandbox POC collections only** — production collections and aliases are never touched.
+The **recommended, most reliable way** to refresh Qdrant is the [Kestra](https://kestra.io) **`platform_docs/prod_refresh`** flow ([`spikes/kestra/flows/prod_refresh.yaml`](spikes/kestra/flows/prod_refresh.yaml)). It runs a full **blue-green production refresh** for either OpenAI (`platform-docs`) or FastEmbed (`platform-docs-fastembed`):
+
+- Serialized (`concurrency: limit: 1`), refuses to reset any collection pointed to by a live alias.
+- Runs `download_llms_raw.py` → `split_llms_pages.py` → `fetch_sitemap_pages.py` with retries.
+- Uploads bulk sources (`--batch-size 25 --workers 2`) and `Anthropic` (`--batch-size 10 --workers 1`) into a **new versioned collection** (e.g., `platform-docs-v5`) using deterministic point IDs.
+- Gates promotion with `verify_counts --exact --check-floors` against `spikes/kestra/source_baselines.json`, blocking bad upstream drops before any alias swap.
+- Swaps the production alias only when `confirm=true`, leaving the previous collection intact as an instant rollback, and logs run telemetry to Postgres (`orchestration.pipeline_runs`).
+
+A sandbox-only POC flow also lives in `spikes/kestra/flows/platform_docs_poc.yaml` (and the older head-to-head Prefect spike in `spikes/prefect/` is not maintained for production).
 
 **Startup** (first time):
 
@@ -99,10 +114,22 @@ Both servers expose the same tools:
 - **`search_docs(query, k, source)`** - Semantic search with optional source filtering
 - **`list_sources()`** - List available documentation sources with counts
 
+## Architecture Evidence
+
+Deterministic AST-extracted architecture facts, Mermaid diagrams, and source-scope cross-checks live in [`docs/architecture/`](docs/architecture/README.md):
+
+```bash
+python3 scripts/document_architecture.py write   # Regenerate docs/architecture/generated/
+python3 scripts/document_architecture.py check   # Verify artifacts match source (enforced in CI)
+```
+
 ## Testing
 
 ```bash
-# Run in-memory tests
+# Run offline test suite (no Qdrant/OpenAI calls)
+uv run pytest tests/ --ignore=tests/test_mcp_server.py -v
+
+# Run live in-memory MCP tests
 uv run pytest tests/test_mcp_server.py -v
 
 # Run HTTP server for manual testing

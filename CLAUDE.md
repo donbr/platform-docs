@@ -42,10 +42,13 @@ uv run scripts/upload_to_qdrant.py --dry-run
 
 **Parallelism note:** the default `--batch-size 100 --workers 4` hits OpenAI's 5M TPM on full-corpus uploads and can also trigger Qdrant Cloud gRPC connection resets on FastEmbed. Failed batches are **silently skipped** (script exits 0 with a `Successful: N` count). For full refreshes, prefer `--batch-size 25 --workers 2`; for large-doc sources (Anthropic alone), use `--batch-size 10 --workers 1`. See `docs/VECTOR_DB_REFRESH_GUIDE.md` "Pitfall 6" for the full recovery pattern.
 
-### Testing
+### Testing & Architecture Checks
 ```bash
-uv run pytest tests/test_mcp_server.py -v     # In-memory tests
-uv run python run_http_server.py               # HTTP server for testing
+uv run pytest tests/ --ignore=tests/test_mcp_server.py -v  # Offline unit tests (CI)
+uv run pytest tests/test_mcp_server.py -v                  # Live in-memory MCP tests
+uv run python run_http_server.py                           # HTTP server for testing
+python3 scripts/document_architecture.py write             # Regenerate docs/architecture/generated/
+python3 scripts/document_architecture.py check             # Verify architecture evidence matches source
 ```
 
 ### Deployment
@@ -128,18 +131,18 @@ data/
 - **HTTP tests** - Transport layer validation
 - Run tests before deployment to catch issues early
 
-## Orchestration (Kestra spike)
+## Orchestration (Kestra) — Production Path
 
-The ETL can be run **unattended** under Kestra (chosen orchestrator; see the head-to-head vs Prefect in the research doc below). The spike lives in `spikes/kestra/` and is a validated, local, self-contained proof-of-concept — **not yet the production path**.
+The **recommended production refresh path** is the Kestra **`platform_docs/prod_refresh`** flow (`spikes/kestra/flows/prod_refresh.yaml`), running on the local Docker Compose stack (`spikes/kestra/docker-compose.yml`: Postgres + Kestra `v1.3.29` on `http://127.0.0.1:8080/ui/`, basic auth in gitignored `spikes/kestra/.env`).
 
-- **What it does:** a Kestra flow (`spikes/kestra/flows/platform_docs_poc.yaml`) runs download → split → upload (both collections) → **verify gate** → alias promote, with task retries, run telemetry in Postgres (`orchestration.pipeline_runs`), and optional Google Drive reporting. The verify gate blocks the alias swap on any doc-count shortfall (proven in the failure runbook).
-- **Production safety:** the spike writes to **POC collections only** (`platform-docs-poc-v1` / `-fastembed-v1`) behind sandbox aliases (`*-poc-active`). It never touches the production `*-v2` collections or the `platform-docs` / `platform-docs-fastembed` aliases. `alias_swap.py` refuses any non-sandbox alias.
-- **Run it & full setup:** see **`docs/guides/kestra-setup-walkthrough.md`** — bring-up steps, the 7 one-time gotchas, version pin, and the Google service-account browser flow. Stack: `docker compose -f spikes/kestra/docker-compose.yml` (local Postgres 127.0.0.1:5433 + Kestra `v1.3.29` 127.0.0.1:8080); dashboard http://localhost:8080/ui/ (basic auth; creds in gitignored `spikes/kestra/.env`).
-- **Two facts to keep in mind:** Kestra concurrency is **flow-level, not token-aware** (OpenAI 5M TPM stays held by the in-script `--batch-size 25 --workers 2`); the upload is **not idempotent** (re-runs append duplicates — reset POC collections or key by `doc_id` before enabling the nightly `Schedule` trigger).
-- **Google Sheets/Drive (why Kestra):** first-party `plugin-googleworkspace`. `flows/docs_stats_sheet.yaml` upserts a documentation-stats Sheet (via `spikes/kestra/docs_stats.py`); the POC flow's Drive report is gated on `upload_to_drive`. Both need the service account from the walkthrough.
+- **What `prod_refresh` does:** blue-green refresh into a **new versioned collection** (required input `target_collection`, e.g. `platform-docs-v5`; `reset_target` refuses any collection a live alias points to). Runs `download_llms_raw.py` → `split_llms_pages.py` → `fetch_sitemap_pages.py` → `upload_bulk` (`--batch-size 25 --workers 2`) → `upload_anthropic` (`--batch-size 10 --workers 1`) → `verify_counts --exact --check-floors` → `prod_alias_swap` (only when `confirm=true`), recording telemetry in `orchestration.pipeline_runs`. Works for either OpenAI (`platform-docs`) or FastEmbed (`platform-docs-fastembed`).
+- **Safety & idempotency:** uploaders use deterministic UUID5 point IDs (`doc_id`), retry transient 429s/gRPC errors, and validate collection vector dimensions before embedding; `concurrency: limit: 1` prevents overlapping runs; `--check-floors` blocks promotion if any upstream source collapses below `spikes/kestra/source_baselines.json`.
+- **Sandbox POC & Prefect:** `spikes/kestra/flows/platform_docs_poc.yaml` targets sandbox POC collections only; `spikes/prefect/` is the retired July-2026 head-to-head comparison spike.
+- **Google Sheets/Drive:** first-party `plugin-googleworkspace` powers `flows/docs_stats_sheet.yaml` (via `spikes/kestra/docs_stats.py`). See `docs/guides/kestra-setup-walkthrough.md` for bring-up and service-account setup.
 
 ## Reference Docs
 
+- `docs/architecture/README.md` - Deterministic AST-extracted architecture evidence (`docs/architecture/generated/`) and extraction guide (`docs/architecture/EXTRACTION.md`)
 - `docs/DEPLOYMENT_GUIDE.md` - FastMCP Cloud deployment details
 - `docs/VECTOR_DB_REFRESH_GUIDE.md` - Full-corpus refresh runbook, including the batch-size/worker tuning and silent-skip recovery pattern (Pitfall 6)
 - `docs/specs/2026-07-22-orchestration-evaluation-design.md` - Orchestration evaluation & Kestra spike design
