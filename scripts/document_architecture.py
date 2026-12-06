@@ -16,6 +16,7 @@ import tomllib
 from pathlib import Path
 
 OUTPUT = Path("docs/architecture/generated")
+REL_PREFIX = "../" * len(OUTPUT.parts)
 SOURCE_DIRS = ("scripts", "src")
 SKIP_DIRS = {"__pycache__", ".venv", "node_modules"}
 
@@ -426,11 +427,12 @@ def source_scope(data: dict) -> str:
     for module in data["modules"]:
         for name, value in module["constants"].items():
             if name == "SOURCES" or name in {
-                "SOURCES_WITH_URL", "SOURCES_HEADER_ONLY", "SOURCES_MULTI_LEVEL"}:
+                "SOURCES_WITH_URL", "SOURCES_HEADER_ONLY", "SOURCES_MULTI_LEVEL",
+                "SOURCES_GROK", "SITEMAP_SOURCES"}:
                 literal = value.get("value")
                 names = sorted(literal) if isinstance(literal, (dict, list)) else []
                 declarations.append((module["path"], name, value))
-                lines.append(f"| [{module['path']}](../../{module['path']}) | {name} | "
+                lines.append(f"| [{module['path']}]({REL_PREFIX}{module['path']}) | {name} | "
                              f"{cell(', '.join(names)) if names else display_value(value, {})} |")
                 if module["path"] == "scripts/download_llms_raw.py" and name == "SOURCES":
                     download_sources.update(names)
@@ -473,7 +475,7 @@ def source_scope(data: dict) -> str:
                 choices = option["keywords"].get("choices")
             if "--collection" in flags:
                 default_collection = option["keywords"].get("default")
-        lines.append(f"| [{module['path']}](../../{module['path']}) | "
+        lines.append(f"| [{module['path']}]({REL_PREFIX}{module['path']}) | "
                      f"{display_value(constants.get('PAGES_DIR'), constants)} | "
                      f"{display_value(default_collection, constants)} | {display_value(choices, constants)} | "
                      f"{display_value(constants.get('EMBEDDING_DIMENSION'), constants)} |")
@@ -486,7 +488,7 @@ def source_scope(data: dict) -> str:
                 "OpenAIEmbeddings", "FastEmbedEmbeddings", "TextEmbedding"}:
                 continue
             keywords = call["keywords"]
-            lines.append(f"| [{module['path']}](../../{module['path']}) / {cell(call['symbol'])} | "
+            lines.append(f"| [{module['path']}]({REL_PREFIX}{module['path']}) / {cell(call['symbol'])} | "
                          f"{cell(call['call'])} | {display_value(keywords.get('model', keywords.get('model_name')), module['constants'])} | "
                          f"{display_value(keywords.get('dimensions'), module['constants'])} | "
                          f"{display_value(module['constants'].get('EMBEDDING_DIMENSION'), module['constants'])} |")
@@ -555,7 +557,7 @@ def overview(data: dict) -> str:
     for module in data["modules"]:
         tools = [s["name"] for s in module["symbols"] if s.get("mcp_tools")]
         path = module["path"]
-        lines.append(f"| [{path}](../../{path}) | {len(module['symbols'])} | "
+        lines.append(f"| [{path}]({REL_PREFIX}{path}) | {len(module['symbols'])} | "
                      f"{', '.join(tools)} | {len(module['cli_arguments'])} |")
     lines += ["", "## Direct local imports", "", "```mermaid", diagram(data).rstrip(), "```", "",
               "## Subprocess launch candidates", "",

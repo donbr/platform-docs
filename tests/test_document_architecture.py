@@ -256,6 +256,21 @@ parser.add_argument("--embedding-model", choices=["openai", "fastembed"])
         for name, content in extractor.render(root).items():
             self.assertEqual((root / extractor.OUTPUT / name).read_bytes(), content.encode("utf-8"))
 
+    def test_generated_markdown_links_resolve_and_grok_not_flagged(self):
+        import re
+        root = Path(__file__).resolve().parents[1]
+        out_dir = root / extractor.OUTPUT
+        for md_name in ("overview.md", "source_scope.md"):
+            text = (out_dir / md_name).read_text(encoding="utf-8")
+            links = re.findall(r"\[[^\]]+\]\(([^)]+)\)", text)
+            self.assertTrue(links, f"expected links in {md_name}")
+            for target in links:
+                resolved = (out_dir / target).resolve()
+                self.assertTrue(resolved.exists(), f"broken link in {md_name}: {target} -> {resolved}")
+        scope_text = (out_dir / "source_scope.md").read_text(encoding="utf-8")
+        self.assertIn("SOURCES_GROK", scope_text)
+        self.assertNotIn("Downloaded sources without an extraction strategy: Grok", scope_text)
+
 
 if __name__ == "__main__":
     unittest.main()

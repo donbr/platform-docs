@@ -10,18 +10,18 @@ subprocess command candidates, source URLs, extraction lists, and embedding sett
 
 | Source | Symbols | MCP tools | CLI candidates |
 |---|---:|---|---:|
-| [run_http_server.py](../../run_http_server.py) | 0 |  | 0 |
-| [scripts/document_architecture.py](../../scripts/document_architecture.py) | 40 |  | 4 |
-| [scripts/download_llms_raw.py](../../scripts/download_llms_raw.py) | 3 |  | 0 |
-| [scripts/embedding_config.py](../../scripts/embedding_config.py) | 1 |  | 0 |
-| [scripts/fetch_sitemap_pages.py](../../scripts/fetch_sitemap_pages.py) | 9 |  | 1 |
-| [scripts/split_llms_pages.py](../../scripts/split_llms_pages.py) | 7 |  | 0 |
-| [scripts/upload_to_qdrant.py](../../scripts/upload_to_qdrant.py) | 10 |  | 5 |
-| [scripts/upload_to_qdrant_fastembed.py](../../scripts/upload_to_qdrant_fastembed.py) | 12 |  | 5 |
-| [src/platform_docs/__init__.py](../../src/platform_docs/__init__.py) | 0 |  | 0 |
-| [src/platform_docs/server.py](../../src/platform_docs/server.py) | 3 | search_docs, list_sources | 0 |
-| [src/platform_docs_free/__init__.py](../../src/platform_docs_free/__init__.py) | 0 |  | 0 |
-| [src/platform_docs_free/server.py](../../src/platform_docs_free/server.py) | 3 | search_docs, list_sources | 0 |
+| [run_http_server.py](../../../run_http_server.py) | 0 |  | 0 |
+| [scripts/document_architecture.py](../../../scripts/document_architecture.py) | 40 |  | 4 |
+| [scripts/download_llms_raw.py](../../../scripts/download_llms_raw.py) | 3 |  | 0 |
+| [scripts/embedding_config.py](../../../scripts/embedding_config.py) | 1 |  | 0 |
+| [scripts/fetch_sitemap_pages.py](../../../scripts/fetch_sitemap_pages.py) | 9 |  | 1 |
+| [scripts/split_llms_pages.py](../../../scripts/split_llms_pages.py) | 7 |  | 0 |
+| [scripts/upload_to_qdrant.py](../../../scripts/upload_to_qdrant.py) | 10 |  | 5 |
+| [scripts/upload_to_qdrant_fastembed.py](../../../scripts/upload_to_qdrant_fastembed.py) | 12 |  | 5 |
+| [src/platform_docs/__init__.py](../../../src/platform_docs/__init__.py) | 0 |  | 0 |
+| [src/platform_docs/server.py](../../../src/platform_docs/server.py) | 3 | search_docs, list_sources | 0 |
+| [src/platform_docs_free/__init__.py](../../../src/platform_docs_free/__init__.py) | 0 |  | 0 |
+| [src/platform_docs_free/server.py](../../../src/platform_docs_free/server.py) | 3 | search_docs, list_sources | 0 |
 
 ## Direct local imports
 
@@ -64,7 +64,7 @@ These are independent declarations, not proof that all downloaded sources are pr
 {
   "SOURCE_DIRS": {
     "kind": "literal",
-    "line": 19,
+    "line": 20,
     "value": [
       "scripts",
       "src"

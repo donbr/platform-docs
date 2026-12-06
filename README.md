@@ -20,14 +20,14 @@ uv sync
 cp .env.example .env
 # Edit .env with your Qdrant and OpenAI credentials
 
-# 3. Run the ETL pipeline (manual CLI; for production refreshes use Kestra prod_refresh below)
+# 3. Run the ETL pipeline (manual CLI for initial setup; for blue-green production refreshes with alias promotion, use Kestra prod_refresh below)
 uv run scripts/download_llms_raw.py           # Stage 1: Download llms.txt sources
 uv run scripts/split_llms_pages.py            # Stage 2: Split into pages
 uv run scripts/fetch_sitemap_pages.py         # Stage 2b: Fetch sitemap sources (Zep)
-# Stage 3: Upload with safe batch/worker limits (split Anthropic to avoid OpenAI 5M TPM limits)
-uv run scripts/upload_to_qdrant.py --collection platform-docs-v5 --batch-size 25 --workers 2
+# Stage 3: Upload to the default collections queried by the MCP servers (split Anthropic to avoid OpenAI 5M TPM limits)
+uv run scripts/upload_to_qdrant.py --batch-size 25 --workers 2
 # OR free FastEmbed:
-uv run scripts/upload_to_qdrant_fastembed.py --collection platform-docs-fastembed-v5 --batch-size 25 --workers 2
+uv run scripts/upload_to_qdrant_fastembed.py --batch-size 25 --workers 2
 ```
 
 ## Project Structure
