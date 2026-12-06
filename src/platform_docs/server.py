@@ -89,6 +89,9 @@ def search_docs(query: str, k: int = DEFAULT_K, source: Optional[str] = None) ->
     Returns:
         Formatted search results with titles, sources, URLs, and content previews
     """
+    if not query.strip():
+        return "Error during search: query must not be empty"
+
     # Validate k parameter
     k = max(1, min(k, 20))  # Clamp between 1 and 20
 
