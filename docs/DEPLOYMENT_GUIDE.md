@@ -194,22 +194,23 @@ FastEmbed has no API rate limits, but Qdrant Cloud's gRPC endpoint can reset con
 ## Architecture Summary
 
 ```
-GitHub Repo (donbr/graphiti-qdrant)
+GitHub Repo (donbr/platform-docs)
     │
     ├── data/
     │   ├── raw/           ← Downloaded llms.txt files
     │   ├── interim/pages/ ← Split JSON documents
     │   └── processed/     ← Upload manifests
     │
-    ├── Scripts
+    ├── scripts/
     │   ├── download_llms_raw.py
     │   ├── split_llms_pages.py
+    │   ├── fetch_sitemap_pages.py
     │   ├── upload_to_qdrant.py (OpenAI)
     │   └── upload_to_qdrant_fastembed.py (Free)
     │
-    └── MCP Servers
-        ├── platform_docs_server.py → platform-docs.fastmcp.app
-        └── platform_docs_fastembed_server.py → platform-docs-free.fastmcp.app
+    └── src/ (MCP Servers)
+        ├── platform_docs/server.py → platform-docs.fastmcp.app
+        └── platform_docs_free/server.py → platform-docs-free.fastmcp.app
 ```
 
 Both servers connect to Qdrant Cloud where the vector collections are stored.

@@ -1,0 +1,15 @@
+flowchart LR
+    m0["run_http_server.py"]
+    m1["scripts/embedding_config.py"]
+    m2["scripts/fetch_sitemap_pages.py"]
+    m3["scripts/split_llms_pages.py"]
+    m4["scripts/upload_to_qdrant.py"]
+    m5["src/platform_docs/__init__.py"]
+    m6["src/platform_docs/server.py"]
+    m7["src/platform_docs_free/__init__.py"]
+    m8["src/platform_docs_free/server.py"]
+    m0 --> m6
+    m2 --> m3
+    m4 --> m1
+    m5 --> m6
+    m7 --> m8

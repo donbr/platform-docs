@@ -52,6 +52,25 @@ docker compose exec kestra kestra flow execute platform_docs poc
 Lifecycle: `docker compose stop|up -d` (pause/resume; state kept) · `down` (remove
 containers, volumes kept) · `down -v` (wipe Postgres + Kestra storage).
 
+## 3b. Kestra UI quick-reference
+
+- **URL:** `http://localhost:8080/ui/` (localhost-only).
+- **Login:** Kestra 1.x enforces basic auth. Your local credentials live in gitignored `spikes/kestra/.env` — look them up with:
+  ```bash
+  grep KESTRA_BASIC_AUTH spikes/kestra/.env
+  ```
+- **Run a production refresh (`prod_refresh`):**
+  1. Left sidebar → **Flows** → filter namespace `platform_docs` → open **`prod_refresh`**.
+  2. Click **Execute** (top right) and set inputs:
+     - `target_collection`: a **new** versioned collection (e.g., `platform-docs-v5` or `platform-docs-fastembed-v5`) — never the collection a live alias points to.
+     - `prod_alias`: `platform-docs` (OpenAI) or `platform-docs-fastembed` (FastEmbed).
+     - `upload_script`: `upload_to_qdrant.py` (OpenAI) or `upload_to_qdrant_fastembed.py` (FastEmbed).
+     - `rebuild`: `true` for a full rebuild; `false` to skip build and only verify/promote an existing target.
+     - `confirm`: leave **`false`** for a dry build + gate check; set **`true`** to swap the production alias once verified.
+- **Inspect runs, logs, and gate failures:**
+  - Left sidebar → **Executions** → click any run → use **Gantt** (stage timings), **Logs** (check `verify_counts` for exact counts and any `SOURCE BELOW FLOOR` messages), and **Outputs** (downloadable `report.md` / `docs_stats.csv` on flows that produce them).
+  - Direct URL pattern: `http://localhost:8080/ui/executions/platform_docs/<flow_id>/<execution_id>`.
+
 ## 4. The 7 gotchas (lessons learned)
 
 | # | Symptom | Cause & fix |

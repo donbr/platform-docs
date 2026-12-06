@@ -1,0 +1,2522 @@
+{
+  "extraction": {
+    "limitations": [
+      "Declarations are syntactic; conditional execution and runtime registration are not resolved.",
+      "Expressions remain unresolved; subprocess assignment candidates are not a control-flow proof.",
+      "add_argument calls are candidates, not verified argparse registrations.",
+      "No live collection counts, operational data, environment values, tests/ directory, or framework directories are read."
+    ],
+    "method": "stdlib ast + tomllib; no application imports or execution",
+    "scope": [
+      "*.py",
+      "scripts/**/*.py",
+      "src/**/*.py",
+      "pyproject.toml"
+    ]
+  },
+  "modules": [
+    {
+      "cli_arguments": [],
+      "configuration_calls": [],
+      "constants": {},
+      "environment_reads": [],
+      "imports": [
+        {
+          "line": 14,
+          "module": "src.platform_docs.server"
+        }
+      ],
+      "mcp_servers": [],
+      "path": "run_http_server.py",
+      "sha256": "e0db662d593950e024e1021d9d1674cd5f6d67490e8b45b7dbaf791cb6b109d3",
+      "subprocess_calls": [],
+      "symbols": []
+    },
+    {
+      "cli_arguments": [
+        {
+          "arguments": [
+            {
+              "kind": "literal",
+              "value": "mode"
+            }
+          ],
+          "keywords": {
+            "choices": {
+              "kind": "literal",
+              "value": [
+                "facts",
+                "write",
+                "check",
+                "diff"
+              ]
+            }
+          },
+          "line": 590,
+          "receiver": "parser",
+          "symbol": "main"
+        },
+        {
+          "arguments": [
+            {
+              "kind": "literal",
+              "value": "--root"
+            }
+          ],
+          "keywords": {
+            "default": {
+              "expression": "Path(__file__).resolve().parent.parent",
+              "kind": "expression"
+            },
+            "type": {
+              "expression": "Path",
+              "kind": "expression"
+            }
+          },
+          "line": 591,
+          "receiver": "parser",
+          "symbol": "main"
+        },
+        {
+          "arguments": [
+            {
+              "kind": "literal",
+              "value": "--baseline"
+            }
+          ],
+          "keywords": {
+            "help": {
+              "kind": "literal",
+              "value": "previous inventory JSON for diff"
+            },
+            "type": {
+              "expression": "Path",
+              "kind": "expression"
+            }
+          },
+          "line": 592,
+          "receiver": "parser",
+          "symbol": "main"
+        },
+        {
+          "arguments": [
+            {
+              "kind": "literal",
+              "value": "--current"
+            }
+          ],
+          "keywords": {
+            "help": {
+              "kind": "literal",
+              "value": "compare saved JSON instead of extracting working source"
+            },
+            "type": {
+              "expression": "Path",
+              "kind": "expression"
+            }
+          },
+          "line": 593,
+          "receiver": "parser",
+          "symbol": "main"
+        }
+      ],
+      "configuration_calls": [],
+      "constants": {
+        "OUTPUT": {
+          "expression": "Path('docs/architecture/generated')",
+          "kind": "expression",
+          "line": 18
+        },
+        "SKIP_DIRS": {
+          "expression": "{'__pycache__', '.venv', 'node_modules'}",
+          "kind": "expression",
+          "line": 20
+        },
+        "SOURCE_DIRS": {
+          "kind": "literal",
+          "line": 19,
+          "value": [
+            "scripts",
+            "src"
+          ]
+        }
+      },
+      "environment_reads": [],
+      "imports": [
+        {
+          "line": 8,
+          "module": "__future__"
+        },
+        {
+          "line": 10,
+          "module": "argparse"
+        },
+        {
+          "line": 11,
+          "module": "ast"
+        },
+        {
+          "line": 12,
+          "module": "hashlib"
+        },
+        {
+          "line": 13,
+          "module": "json"
+        },
+        {
+          "line": 14,
+          "module": "sys"
+        },
+        {
+          "line": 15,
+          "module": "tomllib"
+        },
+        {
+          "line": 16,
+          "module": "pathlib"
+        }
+      ],
+      "mcp_servers": [],
+      "path": "scripts/document_architecture.py",
+      "sha256": "3d041bec5c412d624088e6132fa93818f1a4f673702a72908cd3c2558c737918",
+      "subprocess_calls": [],
+      "symbols": [
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 23,
+          "mcp_tools": [],
+          "name": "expression",
+          "returns": "str | None",
+          "signature": "node: ast.AST | None",
+          "summary": ""
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 27,
+          "mcp_tools": [],
+          "name": "static_value",
+          "returns": "dict",
+          "signature": "node: ast.AST",
+          "summary": "Distinguish literal facts from unresolved Python expressions."
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 38,
+          "mcp_tools": [],
+          "name": "assignment",
+          "returns": "tuple[list[str], ast.AST | None]",
+          "signature": "node: ast.AST",
+          "summary": ""
+        },
+        {
+          "bases": [
+            "ast.NodeVisitor"
+          ],
+          "decorators": [],
+          "kind": "class",
+          "line": 46,
+          "name": "LocalBindings"
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 49,
+          "mcp_tools": [],
+          "name": "LocalBindings.__init__",
+          "returns": null,
+          "signature": "self",
+          "summary": ""
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 52,
+          "mcp_tools": [],
+          "name": "LocalBindings.visit_Name",
+          "returns": null,
+          "signature": "self, node",
+          "summary": ""
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 56,
+          "mcp_tools": [],
+          "name": "LocalBindings.visit_Import",
+          "returns": null,
+          "signature": "self, node",
+          "summary": ""
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 59,
+          "mcp_tools": [],
+          "name": "LocalBindings.visit_ImportFrom",
+          "returns": null,
+          "signature": "self, node",
+          "summary": ""
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 62,
+          "mcp_tools": [],
+          "name": "LocalBindings.visit_FunctionDef",
+          "returns": null,
+          "signature": "self, node",
+          "summary": ""
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 68,
+          "mcp_tools": [],
+          "name": "LocalBindings.visit_Lambda",
+          "returns": null,
+          "signature": "self, node",
+          "summary": ""
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 71,
+          "mcp_tools": [],
+          "name": "LocalBindings.visit_ExceptHandler",
+          "returns": null,
+          "signature": "self, node",
+          "summary": ""
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 76,
+          "mcp_tools": [],
+          "name": "LocalBindings.visit_Global",
+          "returns": null,
+          "signature": "self, node",
+          "summary": ""
+        },
+        {
+          "bases": [
+            "ast.NodeVisitor"
+          ],
+          "decorators": [],
+          "kind": "class",
+          "line": 83,
+          "name": "ModuleFacts"
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 84,
+          "mcp_tools": [],
+          "name": "ModuleFacts.__init__",
+          "returns": null,
+          "signature": "self, tree: ast.Module",
+          "summary": ""
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 96,
+          "mcp_tools": [],
+          "name": "ModuleFacts.visit_Import",
+          "returns": null,
+          "signature": "self, node",
+          "summary": ""
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 103,
+          "mcp_tools": [],
+          "name": "ModuleFacts.visit_ImportFrom",
+          "returns": null,
+          "signature": "self, node",
+          "summary": ""
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 109,
+          "mcp_tools": [],
+          "name": "ModuleFacts.visit_Name",
+          "returns": null,
+          "signature": "self, node",
+          "summary": ""
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 113,
+          "mcp_tools": [],
+          "name": "ModuleFacts.visit_If",
+          "returns": null,
+          "signature": "self, node",
+          "summary": ""
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 129,
+          "mcp_tools": [],
+          "name": "ModuleFacts.resolve",
+          "returns": "str",
+          "signature": "self, node: ast.AST",
+          "summary": ""
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 142,
+          "mcp_tools": [],
+          "name": "ModuleFacts.location",
+          "returns": "dict",
+          "signature": "self, node: ast.AST",
+          "summary": ""
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 145,
+          "mcp_tools": [],
+          "name": "ModuleFacts.visit_ClassDef",
+          "returns": null,
+          "signature": "self, node: ast.ClassDef",
+          "summary": ""
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 161,
+          "mcp_tools": [],
+          "name": "ModuleFacts.visit_FunctionDef",
+          "returns": null,
+          "signature": "self, node: ast.FunctionDef | ast.AsyncFunctionDef",
+          "summary": ""
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 196,
+          "mcp_tools": [],
+          "name": "ModuleFacts.visit_Lambda",
+          "returns": null,
+          "signature": "self, node: ast.Lambda",
+          "summary": ""
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 205,
+          "mcp_tools": [],
+          "name": "ModuleFacts.visit_Assign",
+          "returns": null,
+          "signature": "self, node: ast.Assign | ast.AnnAssign",
+          "summary": ""
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 226,
+          "mcp_tools": [],
+          "name": "ModuleFacts.visit_Call",
+          "returns": null,
+          "signature": "self, node: ast.Call",
+          "summary": ""
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 267,
+          "mcp_tools": [],
+          "name": "source_paths",
+          "returns": "list[Path]",
+          "signature": "root: Path",
+          "summary": ""
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 276,
+          "mcp_tools": [],
+          "name": "module_facts",
+          "returns": "dict",
+          "signature": "path: Path, root: Path",
+          "summary": ""
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 299,
+          "mcp_tools": [],
+          "name": "inventory",
+          "returns": "dict",
+          "signature": "root: Path",
+          "summary": ""
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 328,
+          "mcp_tools": [],
+          "name": "local_edges",
+          "returns": "list[tuple[str, str]]",
+          "signature": "modules: list[dict]",
+          "summary": "Resolve direct local imports; no inferred runtime or call graph edges."
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 353,
+          "mcp_tools": [],
+          "name": "diagram",
+          "returns": "str",
+          "signature": "data: dict",
+          "summary": ""
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 363,
+          "mcp_tools": [],
+          "name": "pipeline_diagram",
+          "returns": "str",
+          "signature": "data: dict",
+          "summary": "Diagram syntactic subprocess launches, never inferred execution order."
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 401,
+          "mcp_tools": [],
+          "name": "cell",
+          "returns": "str",
+          "signature": "value",
+          "summary": ""
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 406,
+          "mcp_tools": [],
+          "name": "display_value",
+          "returns": "str",
+          "signature": "value: dict | None, constants: dict",
+          "summary": ""
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 418,
+          "mcp_tools": [],
+          "name": "source_scope",
+          "returns": "str",
+          "signature": "data: dict",
+          "summary": ""
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 498,
+          "mcp_tools": [],
+          "name": "without_locations",
+          "returns": null,
+          "signature": "value",
+          "summary": ""
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 506,
+          "mcp_tools": [],
+          "name": "section_changes",
+          "returns": "dict",
+          "signature": "before, after",
+          "summary": "Keep only changed keys or records; do not repeat unchanged interfaces."
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 518,
+          "mcp_tools": [],
+          "name": "compare_inventories",
+          "returns": "dict",
+          "signature": "before: dict, after: dict",
+          "summary": "Compact changes: omit unchanged modules and source-location-only noise."
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 547,
+          "mcp_tools": [],
+          "name": "overview",
+          "returns": "str",
+          "signature": "data: dict",
+          "summary": ""
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 577,
+          "mcp_tools": [],
+          "name": "render",
+          "returns": "dict[str, str]",
+          "signature": "root: Path",
+          "summary": ""
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 588,
+          "mcp_tools": [],
+          "name": "main",
+          "returns": "int",
+          "signature": "argv: list[str] | None=None",
+          "summary": ""
+        }
+      ]
+    },
+    {
+      "cli_arguments": [],
+      "configuration_calls": [],
+      "constants": {
+        "OUTPUT_DIR": {
+          "expression": "Path(__file__).parent.parent / 'data' / 'raw'",
+          "kind": "expression",
+          "line": 90
+        },
+        "SOURCES": {
+          "kind": "literal",
+          "line": 22,
+          "value": {
+            "Anthropic": [
+              "https://platform.claude.com/llms.txt",
+              "https://platform.claude.com/llms-full.txt"
+            ],
+            "Cursor": [
+              "https://docs.cursor.com/llms.txt",
+              "https://docs.cursor.com/llms-full.txt"
+            ],
+            "FastMCP": [
+              "https://gofastmcp.com/llms.txt",
+              "https://gofastmcp.com/llms-full.txt"
+            ],
+            "GoogleADK": [
+              "https://google.github.io/adk-docs/llms.txt",
+              "https://google.github.io/adk-docs/llms-full.txt"
+            ],
+            "Grok": [
+              "https://docs.x.ai/llms.txt",
+              "https://docs.x.ai/llms.txt"
+            ],
+            "Kestra": [
+              "https://kestra.io/llms.txt",
+              "https://kestra.io/llms-full.txt"
+            ],
+            "LangChain": [
+              "https://docs.langchain.com/llms.txt",
+              "https://docs.langchain.com/llms-full.txt"
+            ],
+            "McpProtocol": [
+              "https://modelcontextprotocol.io/llms.txt",
+              "https://modelcontextprotocol.io/llms-full.txt"
+            ],
+            "OpenAI": [
+              "https://cdn.openai.com/API/docs/txt/llms.txt",
+              "https://cdn.openai.com/API/docs/txt/llms-full.txt"
+            ],
+            "Prefect": [
+              "https://docs.prefect.io/llms.txt",
+              "https://docs.prefect.io/llms-full.txt"
+            ],
+            "PydanticAI": [
+              "https://ai.pydantic.dev/llms.txt",
+              "https://ai.pydantic.dev/llms-full.txt"
+            ],
+            "Supabase": [
+              "https://supabase.com/docs/llms.txt",
+              "https://supabase.com/llms-full.txt"
+            ],
+            "Temporal": [
+              "https://docs.temporal.io/llms.txt",
+              "https://docs.temporal.io/llms-full.txt"
+            ],
+            "Vue": [
+              "https://vuejs.org/llms.txt",
+              "https://vuejs.org/llms-full.txt"
+            ]
+          }
+        }
+      },
+      "environment_reads": [],
+      "imports": [
+        {
+          "line": 14,
+          "module": "asyncio"
+        },
+        {
+          "line": 15,
+          "module": "json"
+        },
+        {
+          "line": 16,
+          "module": "datetime"
+        },
+        {
+          "line": 17,
+          "module": "pathlib"
+        },
+        {
+          "line": 19,
+          "module": "httpx"
+        }
+      ],
+      "mcp_servers": [],
+      "path": "scripts/download_llms_raw.py",
+      "sha256": "c3d076584dd69136ec5b3a2de14efc82070b7890de848ed22a979490e11636ab",
+      "subprocess_calls": [],
+      "symbols": [
+        {
+          "decorators": [],
+          "kind": "async_function",
+          "line": 93,
+          "mcp_tools": [],
+          "name": "download_file",
+          "returns": "dict",
+          "signature": "client: httpx.AsyncClient, url: str, output_path: Path",
+          "summary": "Download a single file."
+        },
+        {
+          "decorators": [],
+          "kind": "async_function",
+          "line": 137,
+          "mcp_tools": [],
+          "name": "download_source",
+          "returns": "dict",
+          "signature": "client: httpx.AsyncClient, name: str, urls: tuple[str, str]",
+          "summary": "Download both llms.txt and llms-full.txt for a source."
+        },
+        {
+          "decorators": [],
+          "kind": "async_function",
+          "line": 160,
+          "mcp_tools": [],
+          "name": "main",
+          "returns": null,
+          "signature": "",
+          "summary": "Download all llms.txt and llms-full.txt files."
+        }
+      ]
+    },
+    {
+      "cli_arguments": [],
+      "configuration_calls": [
+        {
+          "arguments": [],
+          "call": "langchain_openai.OpenAIEmbeddings",
+          "keywords": {
+            "dimensions": {
+              "kind": "literal",
+              "value": 1536
+            },
+            "max_retries": {
+              "expression": "EMBEDDING_MAX_RETRIES",
+              "kind": "expression"
+            },
+            "model": {
+              "kind": "literal",
+              "value": "text-embedding-3-small"
+            },
+            "openai_api_key": {
+              "expression": "api_key",
+              "kind": "expression"
+            }
+          },
+          "line": 36,
+          "symbol": "get_embeddings"
+        }
+      ],
+      "constants": {
+        "EMBEDDING_MAX_RETRIES": {
+          "kind": "literal",
+          "line": 16,
+          "value": 8
+        }
+      },
+      "environment_reads": [
+        {
+          "line": 29,
+          "name": {
+            "kind": "literal",
+            "value": "OPENAI_API_KEY"
+          },
+          "symbol": "get_embeddings"
+        }
+      ],
+      "imports": [
+        {
+          "line": 7,
+          "module": "langchain_openai"
+        },
+        {
+          "line": 8,
+          "module": "os"
+        },
+        {
+          "line": 9,
+          "module": "dotenv"
+        }
+      ],
+      "mcp_servers": [],
+      "path": "scripts/embedding_config.py",
+      "sha256": "be2c9ab12cd1b0e54a84b0bb197493f275eb6a05ae732bd0488c482547a32b22",
+      "subprocess_calls": [],
+      "symbols": [
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 19,
+          "mcp_tools": [],
+          "name": "get_embeddings",
+          "returns": null,
+          "signature": "",
+          "summary": "Initialize OpenAI text-embedding-3-small embeddings."
+        }
+      ]
+    },
+    {
+      "cli_arguments": [
+        {
+          "arguments": [
+            {
+              "kind": "literal",
+              "value": "--sources"
+            }
+          ],
+          "keywords": {
+            "default": {
+              "expression": "list(SITEMAP_SOURCES)",
+              "kind": "expression"
+            },
+            "help": {
+              "kind": "literal",
+              "value": "sitemap sources to fetch (default: all configured)"
+            },
+            "nargs": {
+              "kind": "literal",
+              "value": "*"
+            }
+          },
+          "line": 223,
+          "receiver": "p",
+          "symbol": "main"
+        }
+      ],
+      "configuration_calls": [],
+      "constants": {
+        "MAX_CONCURRENCY": {
+          "kind": "literal",
+          "line": 46,
+          "value": 8
+        },
+        "NOT_FOUND_TITLE": {
+          "kind": "literal",
+          "line": 91,
+          "value": "Page Not Found"
+        },
+        "PAGES_DIR": {
+          "expression": "Path(__file__).parent.parent / 'data' / 'interim' / 'pages'",
+          "kind": "expression",
+          "line": 39
+        },
+        "SITEMAP_NS": {
+          "kind": "literal",
+          "line": 48,
+          "value": "{http://www.sitemaps.org/schemas/sitemap/0.9}"
+        },
+        "SITEMAP_SOURCES": {
+          "expression": "{'Zep': {'sitemap': 'https://help.getzep.com/sitemap.xml', 'exclude_segments': {'v2', 'v3', 'changelog'}, 'min_pages': 265}}",
+          "kind": "expression",
+          "line": 53
+        },
+        "USER_AGENT": {
+          "kind": "literal",
+          "line": 42,
+          "value": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
+        }
+      },
+      "environment_reads": [],
+      "imports": [
+        {
+          "line": 16,
+          "module": "argparse"
+        },
+        {
+          "line": 17,
+          "module": "asyncio"
+        },
+        {
+          "line": 18,
+          "module": "json"
+        },
+        {
+          "line": 19,
+          "module": "re"
+        },
+        {
+          "line": 20,
+          "module": "shutil"
+        },
+        {
+          "line": 21,
+          "module": "sys"
+        },
+        {
+          "line": 22,
+          "module": "datetime"
+        },
+        {
+          "line": 23,
+          "module": "pathlib"
+        },
+        {
+          "line": 24,
+          "module": "urllib.parse"
+        },
+        {
+          "line": 26,
+          "module": "httpx"
+        },
+        {
+          "line": 30,
+          "module": "defusedxml"
+        },
+        {
+          "line": 33,
+          "module": "scripts.split_llms_pages"
+        },
+        {
+          "line": 37,
+          "module": "split_llms_pages"
+        }
+      ],
+      "mcp_servers": [],
+      "path": "scripts/fetch_sitemap_pages.py",
+      "sha256": "1ed3a043f49d925d7d2721ff6ed5bd39e7ca02462d97b4973556bbae14d6d4b8",
+      "subprocess_calls": [],
+      "symbols": [
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 67,
+          "mcp_tools": [],
+          "name": "parse_sitemap",
+          "returns": "list[str]",
+          "signature": "xml_text: str",
+          "summary": "Return every <loc> URL in a sitemap document."
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 73,
+          "mcp_tools": [],
+          "name": "select_urls",
+          "returns": "list[str]",
+          "signature": "urls: list[str], exclude_segments: set[str]",
+          "summary": "Drop URLs whose first path segment is excluded; dedupe and sort."
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 94,
+          "mcp_tools": [],
+          "name": "parse_page",
+          "returns": "dict | None",
+          "signature": "markdown: str, url: str",
+          "summary": "Convert one fetched .md document into a page record, or None to reject it."
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 126,
+          "mcp_tools": [],
+          "name": "safe_filename",
+          "returns": "str",
+          "signature": "index: int, title: str",
+          "summary": "Match split_llms_pages.py exactly \u2014 the uploader parses page_num off the stem."
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 133,
+          "mcp_tools": [],
+          "name": "write_pages",
+          "returns": "dict",
+          "signature": "source_name: str, pages: list[dict], pages_dir: Path=PAGES_DIR",
+          "summary": "Write page JSON plus a manifest, replacing any previous run's output."
+        },
+        {
+          "decorators": [],
+          "kind": "async_function",
+          "line": 165,
+          "mcp_tools": [],
+          "name": "fetch_markdown",
+          "returns": "tuple[str, str | None]",
+          "signature": "client: httpx.AsyncClient, url: str, semaphore: asyncio.Semaphore",
+          "summary": "Fetch one page's .md variant. Returns (url, text) or (url, None) on failure."
+        },
+        {
+          "decorators": [],
+          "kind": "async_function",
+          "line": 178,
+          "mcp_tools": [],
+          "name": "fetch_source",
+          "returns": "dict",
+          "signature": "source_name: str, config: dict, pages_dir: Path=PAGES_DIR",
+          "summary": "Fetch every selected page for one source and write it to the pages dir."
+        },
+        {
+          "decorators": [],
+          "kind": "async_function",
+          "line": 206,
+          "mcp_tools": [],
+          "name": "run",
+          "returns": "int",
+          "signature": "sources: list[str], pages_dir: Path=PAGES_DIR",
+          "summary": "Fetch each source; return a process exit code."
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 221,
+          "mcp_tools": [],
+          "name": "main",
+          "returns": null,
+          "signature": "",
+          "summary": ""
+        }
+      ]
+    },
+    {
+      "cli_arguments": [],
+      "configuration_calls": [],
+      "constants": {
+        "FENCE_LINE_PATTERN": {
+          "expression": "re.compile('^\\\\s*(`{3,}|~{3,})(.*)$')",
+          "kind": "expression",
+          "line": 81
+        },
+        "GROK_BASE_URL": {
+          "kind": "literal",
+          "line": 78,
+          "value": "https://docs.x.ai/"
+        },
+        "MIN_CONTENT_LENGTH": {
+          "kind": "literal",
+          "line": 58,
+          "value": 200
+        },
+        "OUTPUT_DIR": {
+          "expression": "Path(__file__).parent.parent / 'data' / 'interim' / 'pages'",
+          "kind": "expression",
+          "line": 24
+        },
+        "PAGE_PATTERN_GROK": {
+          "expression": "re.compile('^===/(.+?)===$', re.MULTILINE)",
+          "kind": "expression",
+          "line": 75
+        },
+        "PAGE_PATTERN_HEADER_ONLY": {
+          "expression": "re.compile('^# (.+)$', re.MULTILINE)",
+          "kind": "expression",
+          "line": 68
+        },
+        "PAGE_PATTERN_MULTI_LEVEL": {
+          "expression": "re.compile('^(#{1,2})\\\\s+(.+)$', re.MULTILINE)",
+          "kind": "expression",
+          "line": 71
+        },
+        "PAGE_PATTERN_WITH_URL": {
+          "expression": "re.compile('^# (.+)$\\\\nSource: (https?://[^\\\\n]+)', re.MULTILINE)",
+          "kind": "expression",
+          "line": 62
+        },
+        "PAGE_PATTERN_WITH_URL_ALT": {
+          "expression": "re.compile('^# (.+)$\\\\n\\\\nURL: (https?://[^\\\\n]+)', re.MULTILINE)",
+          "kind": "expression",
+          "line": 65
+        },
+        "RAW_DIR": {
+          "expression": "Path(__file__).parent.parent / 'data' / 'raw'",
+          "kind": "expression",
+          "line": 23
+        },
+        "SOURCES_GROK": {
+          "kind": "literal",
+          "line": 51,
+          "value": [
+            "Grok"
+          ]
+        },
+        "SOURCES_HEADER_ONLY": {
+          "kind": "literal",
+          "line": 37,
+          "value": [
+            "PydanticAI",
+            "GoogleADK",
+            "OpenAI",
+            "Vue",
+            "Supabase"
+          ]
+        },
+        "SOURCES_MULTI_LEVEL": {
+          "kind": "literal",
+          "line": 46,
+          "value": [
+            "Temporal"
+          ]
+        },
+        "SOURCES_WITH_URL": {
+          "kind": "literal",
+          "line": 27,
+          "value": [
+            "LangChain",
+            "Anthropic",
+            "Prefect",
+            "FastMCP",
+            "McpProtocol",
+            "Kestra"
+          ]
+        }
+      },
+      "environment_reads": [],
+      "imports": [
+        {
+          "line": 17,
+          "module": "json"
+        },
+        {
+          "line": 18,
+          "module": "re"
+        },
+        {
+          "line": 19,
+          "module": "shutil"
+        },
+        {
+          "line": 20,
+          "module": "pathlib"
+        }
+      ],
+      "mcp_servers": [],
+      "path": "scripts/split_llms_pages.py",
+      "sha256": "0dfd9816bf741d34fdfaec61d865080083ede99ac8b21d8dc9be01e7451630a7",
+      "subprocess_calls": [],
+      "symbols": [
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 84,
+          "mcp_tools": [],
+          "name": "neutralize_code_block_headers",
+          "returns": "str",
+          "signature": "content: str",
+          "summary": "Convert # headers inside fenced code blocks to ### to avoid false positive matches."
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 118,
+          "mcp_tools": [],
+          "name": "split_with_url_pattern",
+          "returns": "list[dict]",
+          "signature": "content: str",
+          "summary": "Split content using # Title + Source: URL pattern (tries multiple formats)."
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 155,
+          "mcp_tools": [],
+          "name": "split_with_header_pattern",
+          "returns": "list[dict]",
+          "signature": "content: str",
+          "summary": "Split content using ^# Title pattern, filtering out code block headers."
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 192,
+          "mcp_tools": [],
+          "name": "split_with_multi_level_pattern",
+          "returns": "list[dict]",
+          "signature": "content: str, levels: tuple=(1, 2)",
+          "summary": "Split content using multiple header levels (# and ##), filtering out code blocks."
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 266,
+          "mcp_tools": [],
+          "name": "split_with_grok_pattern",
+          "returns": "list[dict]",
+          "signature": "content: str",
+          "summary": "Split content using the Grok ===/path=== page delimiter."
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 313,
+          "mcp_tools": [],
+          "name": "process_source",
+          "returns": "dict",
+          "signature": "source_name: str, use_header_only: bool=False, use_multi_level: bool=False, use_grok: bool=False",
+          "summary": "Process a single source's llms-full.txt file."
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 418,
+          "mcp_tools": [],
+          "name": "main",
+          "returns": null,
+          "signature": "",
+          "summary": "Process all sources and split into pages."
+        }
+      ]
+    },
+    {
+      "cli_arguments": [
+        {
+          "arguments": [
+            {
+              "kind": "literal",
+              "value": "--sources"
+            }
+          ],
+          "keywords": {
+            "help": {
+              "kind": "literal",
+              "value": "Filter to specific sources (e.g., --sources LangChain Anthropic)"
+            },
+            "nargs": {
+              "kind": "literal",
+              "value": "+"
+            }
+          },
+          "line": 387,
+          "receiver": "parser",
+          "symbol": "main"
+        },
+        {
+          "arguments": [
+            {
+              "kind": "literal",
+              "value": "--batch-size"
+            }
+          ],
+          "keywords": {
+            "default": {
+              "expression": "BATCH_SIZE",
+              "kind": "expression"
+            },
+            "help": {
+              "expression": "f'Number of documents per batch (default: {BATCH_SIZE})'",
+              "kind": "expression"
+            },
+            "type": {
+              "expression": "int",
+              "kind": "expression"
+            }
+          },
+          "line": 392,
+          "receiver": "parser",
+          "symbol": "main"
+        },
+        {
+          "arguments": [
+            {
+              "kind": "literal",
+              "value": "--workers"
+            }
+          ],
+          "keywords": {
+            "default": {
+              "expression": "MAX_WORKERS",
+              "kind": "expression"
+            },
+            "help": {
+              "expression": "f'Number of parallel workers (default: {MAX_WORKERS})'",
+              "kind": "expression"
+            },
+            "type": {
+              "expression": "int",
+              "kind": "expression"
+            }
+          },
+          "line": 398,
+          "receiver": "parser",
+          "symbol": "main"
+        },
+        {
+          "arguments": [
+            {
+              "kind": "literal",
+              "value": "--dry-run"
+            }
+          ],
+          "keywords": {
+            "action": {
+              "kind": "literal",
+              "value": "store_true"
+            },
+            "help": {
+              "kind": "literal",
+              "value": "Validate configuration without uploading"
+            }
+          },
+          "line": 404,
+          "receiver": "parser",
+          "symbol": "main"
+        },
+        {
+          "arguments": [
+            {
+              "kind": "literal",
+              "value": "--collection"
+            }
+          ],
+          "keywords": {
+            "default": {
+              "expression": "COLLECTION_NAME",
+              "kind": "expression"
+            },
+            "help": {
+              "expression": "f'Qdrant collection name (default: {COLLECTION_NAME})'",
+              "kind": "expression"
+            }
+          },
+          "line": 409,
+          "receiver": "parser",
+          "symbol": "main"
+        }
+      ],
+      "configuration_calls": [
+        {
+          "arguments": [],
+          "call": "qdrant_client.QdrantClient",
+          "keywords": {
+            "api_key": {
+              "expression": "api_key",
+              "kind": "expression"
+            },
+            "prefer_grpc": {
+              "kind": "literal",
+              "value": true
+            },
+            "timeout": {
+              "kind": "literal",
+              "value": 120
+            },
+            "url": {
+              "expression": "api_url",
+              "kind": "expression"
+            }
+          },
+          "line": 70,
+          "symbol": "init_qdrant_client"
+        },
+        {
+          "arguments": [],
+          "call": "qdrant_client.models.VectorParams",
+          "keywords": {
+            "distance": {
+              "expression": "Distance.COSINE",
+              "kind": "expression"
+            },
+            "on_disk": {
+              "kind": "literal",
+              "value": true
+            },
+            "size": {
+              "expression": "embedding_dimension",
+              "kind": "expression"
+            }
+          },
+          "line": 123,
+          "symbol": "create_collection"
+        },
+        {
+          "arguments": [],
+          "call": "langchain_qdrant.QdrantVectorStore",
+          "keywords": {
+            "client": {
+              "expression": "client",
+              "kind": "expression"
+            },
+            "collection_name": {
+              "expression": "collection_name",
+              "kind": "expression"
+            },
+            "embedding": {
+              "expression": "embeddings",
+              "kind": "expression"
+            }
+          },
+          "line": 302,
+          "symbol": "upload_documents"
+        }
+      ],
+      "constants": {
+        "BATCH_SIZE": {
+          "kind": "literal",
+          "line": 35,
+          "value": 100
+        },
+        "COLLECTION_NAME": {
+          "kind": "literal",
+          "line": 33,
+          "value": "platform-docs"
+        },
+        "DATA_DIR": {
+          "expression": "Path(__file__).parent.parent / 'data'",
+          "kind": "expression",
+          "line": 37
+        },
+        "EMBEDDING_DIMENSION": {
+          "kind": "literal",
+          "line": 34,
+          "value": 1536
+        },
+        "MAX_ATTEMPTS": {
+          "kind": "literal",
+          "line": 43,
+          "value": 3
+        },
+        "MAX_WORKERS": {
+          "kind": "literal",
+          "line": 36,
+          "value": 4
+        },
+        "PAGES_DIR": {
+          "expression": "DATA_DIR / 'interim' / 'pages'",
+          "kind": "expression",
+          "line": 38
+        },
+        "POINT_ID_NAMESPACE": {
+          "expression": "uuid.UUID('6f1d3c2e-8a47-4b59-9c0e-5d2a7b91e4f3')",
+          "kind": "expression",
+          "line": 42
+        },
+        "PROCESSED_DIR": {
+          "expression": "DATA_DIR / 'processed'",
+          "kind": "expression",
+          "line": 39
+        }
+      },
+      "environment_reads": [
+        {
+          "line": 61,
+          "name": {
+            "kind": "literal",
+            "value": "QDRANT_API_URL"
+          },
+          "symbol": "init_qdrant_client"
+        },
+        {
+          "line": 62,
+          "name": {
+            "kind": "literal",
+            "value": "QDRANT_API_KEY"
+          },
+          "symbol": "init_qdrant_client"
+        }
+      ],
+      "imports": [
+        {
+          "line": 10,
+          "module": "argparse"
+        },
+        {
+          "line": 11,
+          "module": "json"
+        },
+        {
+          "line": 12,
+          "module": "os"
+        },
+        {
+          "line": 13,
+          "module": "time"
+        },
+        {
+          "line": 14,
+          "module": "uuid"
+        },
+        {
+          "line": 15,
+          "module": "concurrent.futures"
+        },
+        {
+          "line": 16,
+          "module": "datetime"
+        },
+        {
+          "line": 17,
+          "module": "pathlib"
+        },
+        {
+          "line": 18,
+          "module": "typing"
+        },
+        {
+          "line": 20,
+          "module": "dotenv"
+        },
+        {
+          "line": 21,
+          "module": "langchain_core.documents"
+        },
+        {
+          "line": 22,
+          "module": "langchain_qdrant"
+        },
+        {
+          "line": 23,
+          "module": "qdrant_client"
+        },
+        {
+          "line": 24,
+          "module": "qdrant_client.models"
+        },
+        {
+          "line": 25,
+          "module": "tqdm"
+        },
+        {
+          "line": 27,
+          "module": "embedding_config"
+        },
+        {
+          "line": 477,
+          "module": "traceback"
+        }
+      ],
+      "mcp_servers": [],
+      "path": "scripts/upload_to_qdrant.py",
+      "sha256": "9c31550be059beed505559a3c2ec180ad155e2fde3490e27661e6381c6128429",
+      "subprocess_calls": [],
+      "symbols": [
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 46,
+          "mcp_tools": [],
+          "name": "point_id",
+          "returns": "str",
+          "signature": "doc_id: str",
+          "summary": "Deterministic Qdrant point ID for a doc_id (same doc_id -> same UUID)."
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 51,
+          "mcp_tools": [],
+          "name": "init_qdrant_client",
+          "returns": "QdrantClient",
+          "signature": "",
+          "summary": "Initialize Qdrant client with credentials from environment."
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 80,
+          "mcp_tools": [],
+          "name": "validate_collection",
+          "returns": "bool",
+          "signature": "client: QdrantClient, collection_name: str, embedding_dimension: int=EMBEDDING_DIMENSION",
+          "summary": "Validate that an existing collection uses an unnamed dense cosine vector with matching dimension."
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 103,
+          "mcp_tools": [],
+          "name": "create_collection",
+          "returns": "None",
+          "signature": "client: QdrantClient, collection_name: str, embedding_dimension: int=EMBEDDING_DIMENSION",
+          "summary": "Create Qdrant collection if it doesn't exist, validating vector config if it does."
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 136,
+          "mcp_tools": [],
+          "name": "load_documents",
+          "returns": "List[Document]",
+          "signature": "pages_dir: Path, source_filter: Optional[List[str]]=None",
+          "summary": "Load all JSON files and convert to LangChain Documents with manifest metadata."
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 231,
+          "mcp_tools": [],
+          "name": "upload_batch",
+          "returns": "List[str]",
+          "signature": "batch: List[Document], vector_store: QdrantVectorStore, batch_idx: int",
+          "summary": "Upload a single batch of documents, retrying up to 3 attempts."
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 263,
+          "mcp_tools": [],
+          "name": "missing_requested_sources",
+          "returns": "List[str]",
+          "signature": "documents: List[Document], source_filter: Optional[List[str]]",
+          "summary": "Sources named in --sources that contributed no documents."
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 272,
+          "mcp_tools": [],
+          "name": "upload_documents",
+          "returns": "List[str]",
+          "signature": "documents: List[Document], embeddings, client: QdrantClient, collection_name: str, batch_size: int=BATCH_SIZE, max_workers: int=MAX_WORKERS, dry_run: bool=False",
+          "summary": "Upload documents in batches with parallel processing."
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 349,
+          "mcp_tools": [],
+          "name": "save_upload_manifest",
+          "returns": "None",
+          "signature": "output_path: Path, uploaded_count: int, total_count: int, collection_name: str, sources: List[str]",
+          "summary": "Save upload metadata for tracking."
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 383,
+          "mcp_tools": [],
+          "name": "main",
+          "returns": null,
+          "signature": "",
+          "summary": ""
+        }
+      ]
+    },
+    {
+      "cli_arguments": [
+        {
+          "arguments": [
+            {
+              "kind": "literal",
+              "value": "--sources"
+            }
+          ],
+          "keywords": {
+            "help": {
+              "kind": "literal",
+              "value": "Filter to specific sources"
+            },
+            "nargs": {
+              "kind": "literal",
+              "value": "+"
+            }
+          },
+          "line": 344,
+          "receiver": "parser",
+          "symbol": "main"
+        },
+        {
+          "arguments": [
+            {
+              "kind": "literal",
+              "value": "--batch-size"
+            }
+          ],
+          "keywords": {
+            "default": {
+              "expression": "BATCH_SIZE",
+              "kind": "expression"
+            },
+            "help": {
+              "expression": "f'Documents per batch (default: {BATCH_SIZE})'",
+              "kind": "expression"
+            },
+            "type": {
+              "expression": "int",
+              "kind": "expression"
+            }
+          },
+          "line": 349,
+          "receiver": "parser",
+          "symbol": "main"
+        },
+        {
+          "arguments": [
+            {
+              "kind": "literal",
+              "value": "--workers"
+            }
+          ],
+          "keywords": {
+            "default": {
+              "expression": "MAX_WORKERS",
+              "kind": "expression"
+            },
+            "help": {
+              "expression": "f'Parallel workers (default: {MAX_WORKERS})'",
+              "kind": "expression"
+            },
+            "type": {
+              "expression": "int",
+              "kind": "expression"
+            }
+          },
+          "line": 355,
+          "receiver": "parser",
+          "symbol": "main"
+        },
+        {
+          "arguments": [
+            {
+              "kind": "literal",
+              "value": "--dry-run"
+            }
+          ],
+          "keywords": {
+            "action": {
+              "kind": "literal",
+              "value": "store_true"
+            },
+            "help": {
+              "kind": "literal",
+              "value": "Validate without uploading"
+            }
+          },
+          "line": 361,
+          "receiver": "parser",
+          "symbol": "main"
+        },
+        {
+          "arguments": [
+            {
+              "kind": "literal",
+              "value": "--collection"
+            }
+          ],
+          "keywords": {
+            "default": {
+              "expression": "COLLECTION_NAME",
+              "kind": "expression"
+            },
+            "help": {
+              "expression": "f'Collection name (default: {COLLECTION_NAME})'",
+              "kind": "expression"
+            }
+          },
+          "line": 366,
+          "receiver": "parser",
+          "symbol": "main"
+        }
+      ],
+      "configuration_calls": [
+        {
+          "arguments": [],
+          "call": "qdrant_client.QdrantClient",
+          "keywords": {
+            "api_key": {
+              "expression": "api_key",
+              "kind": "expression"
+            },
+            "prefer_grpc": {
+              "kind": "literal",
+              "value": true
+            },
+            "timeout": {
+              "kind": "literal",
+              "value": 120
+            },
+            "url": {
+              "expression": "api_url",
+              "kind": "expression"
+            }
+          },
+          "line": 63,
+          "symbol": "init_qdrant_client"
+        },
+        {
+          "arguments": [],
+          "call": "langchain_community.embeddings.FastEmbedEmbeddings",
+          "keywords": {
+            "model_name": {
+              "kind": "literal",
+              "value": "BAAI/bge-small-en-v1.5"
+            }
+          },
+          "line": 75,
+          "symbol": "get_fastembed_embeddings"
+        },
+        {
+          "arguments": [],
+          "call": "qdrant_client.models.VectorParams",
+          "keywords": {
+            "distance": {
+              "expression": "Distance.COSINE",
+              "kind": "expression"
+            },
+            "on_disk": {
+              "kind": "literal",
+              "value": true
+            },
+            "size": {
+              "expression": "embedding_dimension",
+              "kind": "expression"
+            }
+          },
+          "line": 117,
+          "symbol": "create_collection"
+        },
+        {
+          "arguments": [],
+          "call": "langchain_qdrant.QdrantVectorStore",
+          "keywords": {
+            "client": {
+              "expression": "client",
+              "kind": "expression"
+            },
+            "collection_name": {
+              "expression": "collection_name",
+              "kind": "expression"
+            },
+            "embedding": {
+              "expression": "embeddings",
+              "kind": "expression"
+            }
+          },
+          "line": 255,
+          "symbol": "upload_documents"
+        }
+      ],
+      "constants": {
+        "BATCH_SIZE": {
+          "kind": "literal",
+          "line": 37,
+          "value": 100
+        },
+        "COLLECTION_NAME": {
+          "kind": "literal",
+          "line": 34,
+          "value": "platform-docs-fastembed"
+        },
+        "DATA_DIR": {
+          "expression": "Path(__file__).parent.parent / 'data'",
+          "kind": "expression",
+          "line": 39
+        },
+        "EMBEDDING_DIMENSION": {
+          "kind": "literal",
+          "line": 36,
+          "value": 384
+        },
+        "MAX_ATTEMPTS": {
+          "kind": "literal",
+          "line": 45,
+          "value": 3
+        },
+        "MAX_WORKERS": {
+          "kind": "literal",
+          "line": 38,
+          "value": 4
+        },
+        "PAGES_DIR": {
+          "expression": "DATA_DIR / 'interim' / 'pages'",
+          "kind": "expression",
+          "line": 40
+        },
+        "POINT_ID_NAMESPACE": {
+          "expression": "uuid.UUID('6f1d3c2e-8a47-4b59-9c0e-5d2a7b91e4f3')",
+          "kind": "expression",
+          "line": 44
+        },
+        "PROCESSED_DIR": {
+          "expression": "DATA_DIR / 'processed'",
+          "kind": "expression",
+          "line": 41
+        }
+      },
+      "environment_reads": [
+        {
+          "line": 55,
+          "name": {
+            "kind": "literal",
+            "value": "QDRANT_API_URL"
+          },
+          "symbol": "init_qdrant_client"
+        },
+        {
+          "line": 56,
+          "name": {
+            "kind": "literal",
+            "value": "QDRANT_API_KEY"
+          },
+          "symbol": "init_qdrant_client"
+        }
+      ],
+      "imports": [
+        {
+          "line": 12,
+          "module": "argparse"
+        },
+        {
+          "line": 13,
+          "module": "json"
+        },
+        {
+          "line": 14,
+          "module": "os"
+        },
+        {
+          "line": 15,
+          "module": "time"
+        },
+        {
+          "line": 16,
+          "module": "uuid"
+        },
+        {
+          "line": 17,
+          "module": "concurrent.futures"
+        },
+        {
+          "line": 18,
+          "module": "datetime"
+        },
+        {
+          "line": 19,
+          "module": "pathlib"
+        },
+        {
+          "line": 20,
+          "module": "typing"
+        },
+        {
+          "line": 22,
+          "module": "dotenv"
+        },
+        {
+          "line": 23,
+          "module": "langchain_core.documents"
+        },
+        {
+          "line": 24,
+          "module": "langchain_community.embeddings"
+        },
+        {
+          "line": 25,
+          "module": "langchain_qdrant"
+        },
+        {
+          "line": 26,
+          "module": "qdrant_client"
+        },
+        {
+          "line": 27,
+          "module": "qdrant_client.models"
+        },
+        {
+          "line": 28,
+          "module": "tqdm"
+        },
+        {
+          "line": 301,
+          "module": "qdrant_client.models"
+        },
+        {
+          "line": 435,
+          "module": "traceback"
+        }
+      ],
+      "mcp_servers": [],
+      "path": "scripts/upload_to_qdrant_fastembed.py",
+      "sha256": "94ed1c5d67fa4661759a792ce719ce464e0c6a67411c29968c43fa7a3604a94f",
+      "subprocess_calls": [],
+      "symbols": [
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 48,
+          "mcp_tools": [],
+          "name": "point_id",
+          "returns": "str",
+          "signature": "doc_id: str",
+          "summary": "Deterministic Qdrant point ID for a doc_id (same doc_id -> same UUID)."
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 53,
+          "mcp_tools": [],
+          "name": "init_qdrant_client",
+          "returns": "QdrantClient",
+          "signature": "",
+          "summary": "Initialize Qdrant client with credentials from environment."
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 73,
+          "mcp_tools": [],
+          "name": "get_fastembed_embeddings",
+          "returns": "FastEmbedEmbeddings",
+          "signature": "",
+          "summary": "Initialize FastEmbed embeddings (free, no API key needed)."
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 81,
+          "mcp_tools": [],
+          "name": "validate_collection",
+          "returns": "bool",
+          "signature": "client: QdrantClient, collection_name: str, embedding_dimension: int=EMBEDDING_DIMENSION",
+          "summary": "Validate that an existing collection uses an unnamed dense cosine vector with matching dimension."
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 104,
+          "mcp_tools": [],
+          "name": "create_collection",
+          "returns": "None",
+          "signature": "client: QdrantClient, collection_name: str, embedding_dimension: int=EMBEDDING_DIMENSION",
+          "summary": "Create Qdrant collection if it doesn't exist, validating vector config if it does."
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 130,
+          "mcp_tools": [],
+          "name": "load_documents",
+          "returns": "List[Document]",
+          "signature": "pages_dir: Path, source_filter: Optional[List[str]]=None",
+          "summary": "Load all JSON files and convert to LangChain Documents."
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 209,
+          "mcp_tools": [],
+          "name": "upload_batch",
+          "returns": "List[str]",
+          "signature": "batch: List[Document], vector_store: QdrantVectorStore, batch_idx: int",
+          "summary": "Upload a single batch of documents, retrying up to 3 attempts."
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 232,
+          "mcp_tools": [],
+          "name": "missing_requested_sources",
+          "returns": "List[str]",
+          "signature": "documents: List[Document], source_filter: Optional[List[str]]",
+          "summary": "Sources named in --sources that contributed no documents."
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 241,
+          "mcp_tools": [],
+          "name": "upload_documents",
+          "returns": "List[str]",
+          "signature": "documents: List[Document], embeddings, client: QdrantClient, collection_name: str, batch_size: int=BATCH_SIZE, max_workers: int=MAX_WORKERS, dry_run: bool=False",
+          "summary": "Upload documents in batches."
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 299,
+          "mcp_tools": [],
+          "name": "create_payload_index",
+          "returns": "None",
+          "signature": "client: QdrantClient, collection_name: str",
+          "summary": "Create payload index for source filtering."
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 315,
+          "mcp_tools": [],
+          "name": "save_upload_manifest",
+          "returns": "None",
+          "signature": "output_path: Path, uploaded_count: int, total_count: int, collection_name: str, sources: List[str]",
+          "summary": "Save upload metadata."
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 340,
+          "mcp_tools": [],
+          "name": "main",
+          "returns": null,
+          "signature": "",
+          "summary": ""
+        }
+      ]
+    },
+    {
+      "cli_arguments": [],
+      "configuration_calls": [],
+      "constants": {},
+      "environment_reads": [],
+      "imports": [
+        {
+          "line": 3,
+          "module": ".server"
+        }
+      ],
+      "mcp_servers": [],
+      "path": "src/platform_docs/__init__.py",
+      "sha256": "31882002da4e4af688391441ac1284eed5a9b42869115da4baf62e96ddfa0e07",
+      "subprocess_calls": [],
+      "symbols": []
+    },
+    {
+      "cli_arguments": [],
+      "configuration_calls": [
+        {
+          "arguments": [],
+          "call": "qdrant_client.QdrantClient",
+          "keywords": {
+            "api_key": {
+              "expression": "qdrant_key",
+              "kind": "expression"
+            },
+            "prefer_grpc": {
+              "kind": "literal",
+              "value": true
+            },
+            "url": {
+              "expression": "qdrant_url",
+              "kind": "expression"
+            }
+          },
+          "line": 55,
+          "symbol": "get_vector_store"
+        },
+        {
+          "arguments": [],
+          "call": "langchain_openai.OpenAIEmbeddings",
+          "keywords": {
+            "dimensions": {
+              "kind": "literal",
+              "value": 1536
+            },
+            "model": {
+              "kind": "literal",
+              "value": "text-embedding-3-small"
+            },
+            "openai_api_key": {
+              "expression": "openai_key",
+              "kind": "expression"
+            }
+          },
+          "line": 62,
+          "symbol": "get_vector_store"
+        },
+        {
+          "arguments": [],
+          "call": "langchain_qdrant.QdrantVectorStore",
+          "keywords": {
+            "client": {
+              "expression": "client",
+              "kind": "expression"
+            },
+            "collection_name": {
+              "expression": "COLLECTION_NAME",
+              "kind": "expression"
+            },
+            "embedding": {
+              "expression": "embeddings",
+              "kind": "expression"
+            }
+          },
+          "line": 69,
+          "symbol": "get_vector_store"
+        }
+      ],
+      "constants": {
+        "COLLECTION_NAME": {
+          "kind": "literal",
+          "line": 28,
+          "value": "platform-docs"
+        },
+        "DEFAULT_K": {
+          "kind": "literal",
+          "line": 29,
+          "value": 5
+        }
+      },
+      "environment_reads": [
+        {
+          "line": 42,
+          "name": {
+            "kind": "literal",
+            "value": "QDRANT_API_URL"
+          },
+          "symbol": "get_vector_store"
+        },
+        {
+          "line": 43,
+          "name": {
+            "kind": "literal",
+            "value": "QDRANT_API_KEY"
+          },
+          "symbol": "get_vector_store"
+        },
+        {
+          "line": 44,
+          "name": {
+            "kind": "literal",
+            "value": "OPENAI_API_KEY"
+          },
+          "symbol": "get_vector_store"
+        }
+      ],
+      "imports": [
+        {
+          "line": 12,
+          "module": "os"
+        },
+        {
+          "line": 13,
+          "module": "typing"
+        },
+        {
+          "line": 15,
+          "module": "dotenv"
+        },
+        {
+          "line": 16,
+          "module": "fastmcp"
+        },
+        {
+          "line": 17,
+          "module": "langchain_openai"
+        },
+        {
+          "line": 18,
+          "module": "langchain_qdrant"
+        },
+        {
+          "line": 19,
+          "module": "qdrant_client"
+        },
+        {
+          "line": 104,
+          "module": "qdrant_client.models"
+        }
+      ],
+      "mcp_servers": [
+        {
+          "arguments": [
+            {
+              "kind": "literal",
+              "value": "platform-docs"
+            }
+          ],
+          "keywords": {},
+          "line": 25,
+          "objects": [
+            "mcp"
+          ],
+          "symbol": "<module>"
+        }
+      ],
+      "path": "src/platform_docs/server.py",
+      "sha256": "5ed5e78d45d0d00b252d5284c2266f1e629f507e76f4d784d229c479c37f4bdf",
+      "subprocess_calls": [],
+      "symbols": [
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 32,
+          "mcp_tools": [],
+          "name": "get_vector_store",
+          "returns": "QdrantVectorStore",
+          "signature": "",
+          "summary": "Initialize and return Qdrant vector store with OpenAI embeddings."
+        },
+        {
+          "decorators": [
+            "mcp.tool()"
+          ],
+          "kind": "function",
+          "line": 77,
+          "mcp_tools": [
+            "mcp.tool()"
+          ],
+          "name": "search_docs",
+          "returns": "str",
+          "signature": "query: str, k: int=DEFAULT_K, source: Optional[str]=None",
+          "summary": "Search documentation using semantic similarity."
+        },
+        {
+          "decorators": [
+            "mcp.tool()"
+          ],
+          "kind": "function",
+          "line": 176,
+          "mcp_tools": [
+            "mcp.tool()"
+          ],
+          "name": "list_sources",
+          "returns": "str",
+          "signature": "",
+          "summary": "List all available documentation sources in the vector store."
+        }
+      ]
+    },
+    {
+      "cli_arguments": [],
+      "configuration_calls": [],
+      "constants": {},
+      "environment_reads": [],
+      "imports": [
+        {
+          "line": 3,
+          "module": ".server"
+        }
+      ],
+      "mcp_servers": [],
+      "path": "src/platform_docs_free/__init__.py",
+      "sha256": "689d00e93e0ce718c4ceece11f444e97606674823852569d60f01ba735859ab7",
+      "subprocess_calls": [],
+      "symbols": []
+    },
+    {
+      "cli_arguments": [],
+      "configuration_calls": [
+        {
+          "arguments": [],
+          "call": "qdrant_client.QdrantClient",
+          "keywords": {
+            "api_key": {
+              "expression": "qdrant_key",
+              "kind": "expression"
+            },
+            "prefer_grpc": {
+              "kind": "literal",
+              "value": true
+            },
+            "url": {
+              "expression": "qdrant_url",
+              "kind": "expression"
+            }
+          },
+          "line": 46,
+          "symbol": "get_vector_store"
+        },
+        {
+          "arguments": [],
+          "call": "langchain_community.embeddings.FastEmbedEmbeddings",
+          "keywords": {
+            "model_name": {
+              "kind": "literal",
+              "value": "BAAI/bge-small-en-v1.5"
+            }
+          },
+          "line": 53,
+          "symbol": "get_vector_store"
+        },
+        {
+          "arguments": [],
+          "call": "langchain_qdrant.QdrantVectorStore",
+          "keywords": {
+            "client": {
+              "expression": "client",
+              "kind": "expression"
+            },
+            "collection_name": {
+              "expression": "COLLECTION_NAME",
+              "kind": "expression"
+            },
+            "embedding": {
+              "expression": "embeddings",
+              "kind": "expression"
+            }
+          },
+          "line": 58,
+          "symbol": "get_vector_store"
+        }
+      ],
+      "constants": {
+        "COLLECTION_NAME": {
+          "kind": "literal",
+          "line": 27,
+          "value": "platform-docs-fastembed"
+        },
+        "DEFAULT_K": {
+          "kind": "literal",
+          "line": 28,
+          "value": 5
+        }
+      },
+      "environment_reads": [
+        {
+          "line": 37,
+          "name": {
+            "kind": "literal",
+            "value": "QDRANT_API_URL"
+          },
+          "symbol": "get_vector_store"
+        },
+        {
+          "line": 38,
+          "name": {
+            "kind": "literal",
+            "value": "QDRANT_API_KEY"
+          },
+          "symbol": "get_vector_store"
+        }
+      ],
+      "imports": [
+        {
+          "line": 11,
+          "module": "os"
+        },
+        {
+          "line": 12,
+          "module": "typing"
+        },
+        {
+          "line": 14,
+          "module": "dotenv"
+        },
+        {
+          "line": 15,
+          "module": "fastmcp"
+        },
+        {
+          "line": 16,
+          "module": "langchain_community.embeddings"
+        },
+        {
+          "line": 17,
+          "module": "langchain_qdrant"
+        },
+        {
+          "line": 18,
+          "module": "qdrant_client"
+        },
+        {
+          "line": 93,
+          "module": "qdrant_client.models"
+        }
+      ],
+      "mcp_servers": [
+        {
+          "arguments": [
+            {
+              "kind": "literal",
+              "value": "platform-docs-fastembed"
+            }
+          ],
+          "keywords": {},
+          "line": 24,
+          "objects": [
+            "mcp"
+          ],
+          "symbol": "<module>"
+        }
+      ],
+      "path": "src/platform_docs_free/server.py",
+      "sha256": "8581c4f5fc1b1211fd17f769728e71f08a3809bd3895f203b243a158087512fc",
+      "subprocess_calls": [],
+      "symbols": [
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 31,
+          "mcp_tools": [],
+          "name": "get_vector_store",
+          "returns": "QdrantVectorStore",
+          "signature": "",
+          "summary": "Initialize and return Qdrant vector store with FastEmbed embeddings."
+        },
+        {
+          "decorators": [
+            "mcp.tool()"
+          ],
+          "kind": "function",
+          "line": 66,
+          "mcp_tools": [
+            "mcp.tool()"
+          ],
+          "name": "search_docs",
+          "returns": "str",
+          "signature": "query: str, k: int=DEFAULT_K, source: Optional[str]=None",
+          "summary": "Search documentation using semantic similarity (FastEmbed - free)."
+        },
+        {
+          "decorators": [
+            "mcp.tool()"
+          ],
+          "kind": "function",
+          "line": 157,
+          "mcp_tools": [
+            "mcp.tool()"
+          ],
+          "name": "list_sources",
+          "returns": "str",
+          "signature": "",
+          "summary": "List all available documentation sources in the vector store."
+        }
+      ]
+    }
+  ],
+  "project": {
+    "dependencies": [
+      "fastmcp>=2.14.0,<3",
+      "langchain-qdrant>=1.1.0",
+      "langchain-openai>=1.1.0",
+      "langchain-community>=0.4.1",
+      "qdrant-client>=1.12.0",
+      "python-dotenv>=1.0.0",
+      "httpx>=0.28.0",
+      "tqdm>=4.67.0",
+      "fastembed>=0.4.0",
+      "defusedxml>=0.7.1"
+    ],
+    "dependency_groups": {
+      "dev": [
+        "pytest>=8.0.0",
+        "pytest-asyncio>=0.25.0"
+      ],
+      "prefect-spike": [
+        "asyncpg>=0.31.0",
+        "prefect>=3,<4"
+      ]
+    },
+    "entrypoints": {},
+    "metadata": {
+      "description": "Semantic documentation search via Qdrant vector store and FastMCP",
+      "name": "platform-docs",
+      "requires-python": ">=3.11",
+      "version": "0.1.0"
+    },
+    "optional_dependencies": {},
+    "sha256": "ba069e5cf972ee9a6679d69b573c72c505b5161456f275731838ac2864332d20"
+  },
+  "schema_version": 2
+}
