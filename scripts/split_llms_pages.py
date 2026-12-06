@@ -78,21 +78,41 @@ PAGE_PATTERN_GROK = re.compile(r'^===/(.+?)===$', re.MULTILINE)
 GROK_BASE_URL = 'https://docs.x.ai/'
 
 
+FENCE_LINE_PATTERN = re.compile(r'^\s*(`{3,}|~{3,})(.*)$')
+
+
 def neutralize_code_block_headers(content: str) -> str:
-    """Convert # headers inside code blocks to ### to avoid false positive matches.
+    """Convert # headers inside fenced code blocks to ### to avoid false positive matches.
 
-    This preserves the code block content while preventing ^# from matching
-    Python comments or markdown headers inside code examples.
+    Uses CommonMark-style line-based fence tracking so nested fences (e.g. ````md
+    containing ```) and inline triple backticks cannot invert inside/outside state
+    for the rest of a document.
     """
+    in_fence: tuple[str, int] | None = None
+    out_lines: list[str] = []
 
-    def replace_headers_in_block(match: re.Match) -> str:
-        """Replace ^# with ^### inside a code block."""
-        block = match.group(0)
-        # Replace lines starting with "# " (Python comments) with "### "
-        # This changes character count, so we can't use position-based extraction
-        return re.sub(r'^# ', '### ', block, flags=re.MULTILINE)
+    for line in content.splitlines(keepends=True):
+        stripped_eol = line.rstrip('\r\n')
+        match = FENCE_LINE_PATTERN.match(stripped_eol)
+        if match:
+            fence = match.group(1)
+            ch, length = fence[0], len(fence)
+            rest = match.group(2).strip()
+            if in_fence is None:
+                # Backtick info strings cannot contain backticks (also ignores inline ```code```).
+                if not (ch == '`' and '`' in rest):
+                    in_fence = (ch, length)
+            elif ch == in_fence[0] and length >= in_fence[1] and rest == '':
+                in_fence = None
+            out_lines.append(line)
+            continue
 
-    return re.sub(r'```[\s\S]*?```', replace_headers_in_block, content)
+        if in_fence is not None and line.startswith('# '):
+            out_lines.append('### ' + line[2:])
+        else:
+            out_lines.append(line)
+
+    return ''.join(out_lines)
 
 
 def split_with_url_pattern(content: str) -> list[dict]:

@@ -77,23 +77,51 @@ def init_qdrant_client() -> QdrantClient:
     )
 
 
-def create_collection(client: QdrantClient, collection_name: str) -> None:
+def validate_collection(
+    client: QdrantClient,
+    collection_name: str,
+    embedding_dimension: int = EMBEDDING_DIMENSION,
+) -> bool:
+    """Validate that an existing collection uses an unnamed dense cosine vector with matching dimension."""
+    if not client.collection_exists(collection_name):
+        return False
+    vectors = client.get_collection(collection_name).config.params.vectors
+    if not isinstance(vectors, VectorParams):
+        raise ValueError(
+            f"Collection '{collection_name}' uses an unsupported vector configuration. "
+            "Choose a collection with one unnamed dense cosine vector."
+        )
+    if vectors.size != embedding_dimension or vectors.distance != Distance.COSINE:
+        raise ValueError(
+            f"Collection '{collection_name}' has dimension {vectors.size} and distance {vectors.distance}; "
+            f"selected embeddings require dimension {embedding_dimension} and Cosine. "
+            "Choose a compatible collection or a different embedding model. Existing data is preserved."
+        )
+    return True
+
+
+def create_collection(
+    client: QdrantClient,
+    collection_name: str,
+    embedding_dimension: int = EMBEDDING_DIMENSION,
+) -> None:
     """
-    Create Qdrant collection if it doesn't exist.
+    Create Qdrant collection if it doesn't exist, validating vector config if it does.
 
     Args:
         client: Qdrant client instance
         collection_name: Name of the collection to create
+        embedding_dimension: Expected vector dimension size
     """
-    if client.collection_exists(collection_name):
+    if validate_collection(client, collection_name, embedding_dimension):
         print(f"✓ Collection '{collection_name}' already exists")
         return
 
-    print(f"Creating collection '{collection_name}'...")
+    print(f"Creating collection '{collection_name}' (dim={embedding_dimension})...")
     client.create_collection(
         collection_name=collection_name,
         vectors_config=VectorParams(
-            size=EMBEDDING_DIMENSION,
+            size=embedding_dimension,
             distance=Distance.COSINE,
             on_disk=True,  # Store vectors on disk to save RAM
         ),
@@ -133,7 +161,7 @@ def load_documents(
     print(f"\nLoading documents from {pages_dir}...")
 
     for source_dir in sorted(pages_dir.iterdir()):
-        if not source_dir.is_dir():
+        if not source_dir.is_dir() or source_dir.name.startswith("."):
             continue
 
         source_name = source_dir.name
@@ -153,7 +181,11 @@ def load_documents(
             print(f"  Warning: {source_name} not found in manifest")
             continue
 
-        json_files = [f for f in source_dir.glob("*.json") if f.name != "manifest.json"]
+        json_files = [
+            f
+            for f in source_dir.glob("*.json")
+            if f.name != "manifest.json" and not f.name.startswith(".")
+        ]
         print(f"  Loading {len(json_files)} documents from {source_name}...")
 
         for json_file in json_files:
@@ -387,15 +419,16 @@ def main():
     print("=" * 70)
 
     try:
-        # Initialize clients
-        print("\nInitializing clients...")
+        # Initialize Qdrant client and validate collection before creating embeddings
+        print("\nInitializing Qdrant client...")
         client = init_qdrant_client()
-        embeddings = get_embeddings()
+        if args.dry_run:
+            validate_collection(client, args.collection, EMBEDDING_DIMENSION)
+            embeddings = None
+        else:
+            create_collection(client, args.collection, EMBEDDING_DIMENSION)
+            embeddings = get_embeddings()
         print("✓ Clients initialized")
-
-        # Create collection
-        if not args.dry_run:
-            create_collection(client, args.collection)
 
         # Load documents
         documents = load_documents(
