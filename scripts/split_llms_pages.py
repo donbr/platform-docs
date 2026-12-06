@@ -78,7 +78,7 @@ PAGE_PATTERN_GROK = re.compile(r'^===/(.+?)===$', re.MULTILINE)
 GROK_BASE_URL = 'https://docs.x.ai/'
 
 
-FENCE_LINE_PATTERN = re.compile(r'^\s*(`{3,}|~{3,})(.*)$')
+FENCE_LINE_PATTERN = re.compile(r'^ {0,3}(`{3,}|~{3,})(.*)$')
 
 
 def neutralize_code_block_headers(content: str) -> str:

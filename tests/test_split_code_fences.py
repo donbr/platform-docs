@@ -71,3 +71,11 @@ def test_tilde_fences_neutralize_headers():
     assert "### tilde comment" in result
     pages = split_with_header_pattern(text)
     assert [p["title"] for p in pages] == ["Page One", "Page Two"]
+
+
+def test_four_space_indented_fence_is_not_treated_as_code_fence():
+    text = "# Page One\n\n    ~~~\n\n# Page Two\nBody\n"
+    pages = split_with_header_pattern(text)
+    assert [p["title"] for p in pages] == ["Page One", "Page Two"]
+    assert pages[1]["content"] == "Body"
+
