@@ -346,6 +346,22 @@ def upload_documents(
     return uploaded_ids
 
 
+def create_payload_index(client: QdrantClient, collection_name: str) -> None:
+    """Create a KEYWORD payload index on metadata.source_name for filtered searches."""
+    from qdrant_client.models import PayloadSchemaType
+
+    print("\nCreating payload index on metadata.source_name...")
+    try:
+        client.create_payload_index(
+            collection_name=collection_name,
+            field_name="metadata.source_name",
+            field_schema=PayloadSchemaType.KEYWORD,
+        )
+        print("✓ Payload index created")
+    except Exception as e:
+        print(f"  Warning: Could not create index: {e}")
+
+
 def save_upload_manifest(
     output_path: Path,
     uploaded_count: int,
@@ -456,8 +472,10 @@ def main():
             dry_run=args.dry_run,
         )
 
-        # Save manifest
+        # Create payload index and save manifest
         if not args.dry_run and uploaded_ids:
+            create_payload_index(client, args.collection)
+
             sources = list(set(doc.metadata["source_name"] for doc in documents))
             manifest_path = PROCESSED_DIR / "upload_manifest.json"
             save_upload_manifest(

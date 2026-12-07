@@ -183,7 +183,7 @@
       ],
       "mcp_servers": [],
       "path": "scripts/document_architecture.py",
-      "sha256": "547de87fc1c636b9e8274b346f7c761271f5c17af1befb8986de5f289b6cbfed",
+      "sha256": "47cfda7cfc8e95b10634f4b07fc06bb2df9f516ec80b5ed815d017a27c48deae",
       "subprocess_calls": [],
       "symbols": [
         {
@@ -593,7 +593,7 @@
         "OUTPUT_DIR": {
           "expression": "Path(__file__).parent.parent / 'data' / 'raw'",
           "kind": "expression",
-          "line": 90
+          "line": 102
         },
         "SOURCES": {
           "kind": "literal",
@@ -603,9 +603,17 @@
               "https://platform.claude.com/llms.txt",
               "https://platform.claude.com/llms-full.txt"
             ],
+            "ConfidentAI": [
+              "https://www.confident-ai.com/docs/llms.txt",
+              "https://www.confident-ai.com/llms-full.txt"
+            ],
             "Cursor": [
               "https://docs.cursor.com/llms.txt",
               "https://docs.cursor.com/llms-full.txt"
+            ],
+            "DeepEval": [
+              "https://deepeval.com/llms.txt",
+              "https://deepeval.com/llms-full.txt"
             ],
             "FastMCP": [
               "https://gofastmcp.com/llms.txt",
@@ -683,13 +691,13 @@
       ],
       "mcp_servers": [],
       "path": "scripts/download_llms_raw.py",
-      "sha256": "c3d076584dd69136ec5b3a2de14efc82070b7890de848ed22a979490e11636ab",
+      "sha256": "04ef53bfb92bf23663b74f7e90885663b24db6f0e18ee2d4808cc9ee087b98be",
       "subprocess_calls": [],
       "symbols": [
         {
           "decorators": [],
           "kind": "async_function",
-          "line": 93,
+          "line": 105,
           "mcp_tools": [],
           "name": "download_file",
           "returns": "dict",
@@ -699,7 +707,7 @@
         {
           "decorators": [],
           "kind": "async_function",
-          "line": 137,
+          "line": 149,
           "mcp_tools": [],
           "name": "download_source",
           "returns": "dict",
@@ -709,7 +717,7 @@
         {
           "decorators": [],
           "kind": "async_function",
-          "line": 160,
+          "line": 172,
           "mcp_tools": [],
           "name": "main",
           "returns": null,
@@ -1014,16 +1022,16 @@
         "FENCE_LINE_PATTERN": {
           "expression": "re.compile('^ {0,3}(`{3,}|~{3,})(.*)$')",
           "kind": "expression",
-          "line": 81
+          "line": 96
         },
         "GROK_BASE_URL": {
           "kind": "literal",
-          "line": 78,
+          "line": 90,
           "value": "https://docs.x.ai/"
         },
         "MIN_CONTENT_LENGTH": {
           "kind": "literal",
-          "line": 58,
+          "line": 64,
           "value": 200
         },
         "OUTPUT_DIR": {
@@ -1034,27 +1042,37 @@
         "PAGE_PATTERN_GROK": {
           "expression": "re.compile('^===/(.+?)===$', re.MULTILINE)",
           "kind": "expression",
-          "line": 75
+          "line": 87
         },
         "PAGE_PATTERN_HEADER_ONLY": {
           "expression": "re.compile('^# (.+)$', re.MULTILINE)",
           "kind": "expression",
-          "line": 68
+          "line": 80
+        },
+        "PAGE_PATTERN_INLINE_PATH": {
+          "expression": "re.compile('^# (.+?)\\\\s+\\\\((/[^)\\\\s]+)\\\\)\\\\s*$', re.MULTILINE)",
+          "kind": "expression",
+          "line": 93
         },
         "PAGE_PATTERN_MULTI_LEVEL": {
           "expression": "re.compile('^(#{1,2})\\\\s+(.+)$', re.MULTILINE)",
           "kind": "expression",
-          "line": 71
+          "line": 83
+        },
+        "PAGE_PATTERN_SOURCE_FIRST": {
+          "expression": "re.compile('^(?:---\\\\n+)?Source:\\\\s+(https?://[^\\\\s]+)\\\\n+# (.+)$', re.MULTILINE)",
+          "kind": "expression",
+          "line": 74
         },
         "PAGE_PATTERN_WITH_URL": {
           "expression": "re.compile('^# (.+)$\\\\nSource: (https?://[^\\\\n]+)', re.MULTILINE)",
           "kind": "expression",
-          "line": 62
+          "line": 68
         },
         "PAGE_PATTERN_WITH_URL_ALT": {
           "expression": "re.compile('^# (.+)$\\\\n\\\\nURL: (https?://[^\\\\n]+)', re.MULTILINE)",
           "kind": "expression",
-          "line": 65
+          "line": 71
         },
         "RAW_DIR": {
           "expression": "Path(__file__).parent.parent / 'data' / 'raw'",
@@ -1063,14 +1081,14 @@
         },
         "SOURCES_GROK": {
           "kind": "literal",
-          "line": 51,
+          "line": 52,
           "value": [
             "Grok"
           ]
         },
         "SOURCES_HEADER_ONLY": {
           "kind": "literal",
-          "line": 37,
+          "line": 38,
           "value": [
             "PydanticAI",
             "GoogleADK",
@@ -1079,9 +1097,16 @@
             "Supabase"
           ]
         },
+        "SOURCES_INLINE_PATH": {
+          "kind": "literal",
+          "line": 57,
+          "value": {
+            "DeepEval": "https://deepeval.com"
+          }
+        },
         "SOURCES_MULTI_LEVEL": {
           "kind": "literal",
-          "line": 46,
+          "line": 47,
           "value": [
             "Temporal"
           ]
@@ -1095,7 +1120,8 @@
             "Prefect",
             "FastMCP",
             "McpProtocol",
-            "Kestra"
+            "Kestra",
+            "ConfidentAI"
           ]
         }
       },
@@ -1120,13 +1146,13 @@
       ],
       "mcp_servers": [],
       "path": "scripts/split_llms_pages.py",
-      "sha256": "7a76c71d0389e5ca6c640e492f4c9d1d9e02ed53a08f3c24a53749c9742b0fff",
+      "sha256": "b47a1c4fdcdf721f193e8c73395193ad1863ebe6ba305fec4c981e01c5bfa4ed",
       "subprocess_calls": [],
       "symbols": [
         {
           "decorators": [],
           "kind": "function",
-          "line": 84,
+          "line": 99,
           "mcp_tools": [],
           "name": "neutralize_code_block_headers",
           "returns": "str",
@@ -1136,7 +1162,7 @@
         {
           "decorators": [],
           "kind": "function",
-          "line": 118,
+          "line": 133,
           "mcp_tools": [],
           "name": "split_with_url_pattern",
           "returns": "list[dict]",
@@ -1146,7 +1172,7 @@
         {
           "decorators": [],
           "kind": "function",
-          "line": 155,
+          "line": 179,
           "mcp_tools": [],
           "name": "split_with_header_pattern",
           "returns": "list[dict]",
@@ -1156,7 +1182,7 @@
         {
           "decorators": [],
           "kind": "function",
-          "line": 192,
+          "line": 216,
           "mcp_tools": [],
           "name": "split_with_multi_level_pattern",
           "returns": "list[dict]",
@@ -1166,7 +1192,7 @@
         {
           "decorators": [],
           "kind": "function",
-          "line": 266,
+          "line": 290,
           "mcp_tools": [],
           "name": "split_with_grok_pattern",
           "returns": "list[dict]",
@@ -1176,17 +1202,27 @@
         {
           "decorators": [],
           "kind": "function",
-          "line": 313,
+          "line": 337,
+          "mcp_tools": [],
+          "name": "split_with_inline_path_pattern",
+          "returns": "list[dict]",
+          "signature": "content: str, base_url: str",
+          "summary": "Split content using `# Title (/path)` inline-path headers (e.g. DeepEval)."
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 362,
           "mcp_tools": [],
           "name": "process_source",
           "returns": "dict",
-          "signature": "source_name: str, use_header_only: bool=False, use_multi_level: bool=False, use_grok: bool=False",
+          "signature": "source_name: str, use_header_only: bool=False, use_multi_level: bool=False, use_grok: bool=False, inline_path_base_url: str | None=None",
           "summary": "Process a single source's llms-full.txt file."
         },
         {
           "decorators": [],
           "kind": "function",
-          "line": 418,
+          "line": 477,
           "mcp_tools": [],
           "name": "main",
           "returns": null,
@@ -1214,7 +1250,7 @@
               "value": "+"
             }
           },
-          "line": 387,
+          "line": 403,
           "receiver": "parser",
           "symbol": "main"
         },
@@ -1239,7 +1275,7 @@
               "kind": "expression"
             }
           },
-          "line": 392,
+          "line": 408,
           "receiver": "parser",
           "symbol": "main"
         },
@@ -1264,7 +1300,7 @@
               "kind": "expression"
             }
           },
-          "line": 398,
+          "line": 414,
           "receiver": "parser",
           "symbol": "main"
         },
@@ -1285,7 +1321,7 @@
               "value": "Validate configuration without uploading"
             }
           },
-          "line": 404,
+          "line": 420,
           "receiver": "parser",
           "symbol": "main"
         },
@@ -1306,7 +1342,7 @@
               "kind": "expression"
             }
           },
-          "line": 409,
+          "line": 425,
           "receiver": "parser",
           "symbol": "main"
         }
@@ -1508,13 +1544,17 @@
           "module": "embedding_config"
         },
         {
-          "line": 477,
+          "line": 351,
+          "module": "qdrant_client.models"
+        },
+        {
+          "line": 495,
           "module": "traceback"
         }
       ],
       "mcp_servers": [],
       "path": "scripts/upload_to_qdrant.py",
-      "sha256": "9c31550be059beed505559a3c2ec180ad155e2fde3490e27661e6381c6128429",
+      "sha256": "d7d00cf8d1cdd45849efada47d2c41d4684702bfa1d419df701e8a6076979284",
       "subprocess_calls": [],
       "symbols": [
         {
@@ -1602,6 +1642,16 @@
           "kind": "function",
           "line": 349,
           "mcp_tools": [],
+          "name": "create_payload_index",
+          "returns": "None",
+          "signature": "client: QdrantClient, collection_name: str",
+          "summary": "Create a KEYWORD payload index on metadata.source_name for filtered searches."
+        },
+        {
+          "decorators": [],
+          "kind": "function",
+          "line": 365,
+          "mcp_tools": [],
           "name": "save_upload_manifest",
           "returns": "None",
           "signature": "output_path: Path, uploaded_count: int, total_count: int, collection_name: str, sources: List[str]",
@@ -1610,7 +1660,7 @@
         {
           "decorators": [],
           "kind": "function",
-          "line": 383,
+          "line": 399,
           "mcp_tools": [],
           "name": "main",
           "returns": null,

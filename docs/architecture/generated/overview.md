@@ -15,8 +15,8 @@ subprocess command candidates, source URLs, extraction lists, and embedding sett
 | [scripts/download_llms_raw.py](../../../scripts/download_llms_raw.py) | 3 |  | 0 |
 | [scripts/embedding_config.py](../../../scripts/embedding_config.py) | 1 |  | 0 |
 | [scripts/fetch_sitemap_pages.py](../../../scripts/fetch_sitemap_pages.py) | 9 |  | 1 |
-| [scripts/split_llms_pages.py](../../../scripts/split_llms_pages.py) | 7 |  | 0 |
-| [scripts/upload_to_qdrant.py](../../../scripts/upload_to_qdrant.py) | 10 |  | 5 |
+| [scripts/split_llms_pages.py](../../../scripts/split_llms_pages.py) | 8 |  | 0 |
+| [scripts/upload_to_qdrant.py](../../../scripts/upload_to_qdrant.py) | 11 |  | 5 |
 | [scripts/upload_to_qdrant_fastembed.py](../../../scripts/upload_to_qdrant_fastembed.py) | 12 |  | 5 |
 | [src/platform_docs/__init__.py](../../../src/platform_docs/__init__.py) | 0 |  | 0 |
 | [src/platform_docs/server.py](../../../src/platform_docs/server.py) | 3 | search_docs, list_sources | 0 |
@@ -80,7 +80,7 @@ These are independent declarations, not proof that all downloaded sources are pr
   "OUTPUT_DIR": {
     "expression": "Path(__file__).parent.parent / 'data' / 'raw'",
     "kind": "expression",
-    "line": 90
+    "line": 102
   },
   "SOURCES": {
     "kind": "literal",
@@ -90,9 +90,17 @@ These are independent declarations, not proof that all downloaded sources are pr
         "https://platform.claude.com/llms.txt",
         "https://platform.claude.com/llms-full.txt"
       ],
+      "ConfidentAI": [
+        "https://www.confident-ai.com/docs/llms.txt",
+        "https://www.confident-ai.com/llms-full.txt"
+      ],
       "Cursor": [
         "https://docs.cursor.com/llms.txt",
         "https://docs.cursor.com/llms-full.txt"
+      ],
+      "DeepEval": [
+        "https://deepeval.com/llms.txt",
+        "https://deepeval.com/llms-full.txt"
       ],
       "FastMCP": [
         "https://gofastmcp.com/llms.txt",
@@ -175,14 +183,14 @@ These are independent declarations, not proof that all downloaded sources are pr
   },
   "SOURCES_GROK": {
     "kind": "literal",
-    "line": 51,
+    "line": 52,
     "value": [
       "Grok"
     ]
   },
   "SOURCES_HEADER_ONLY": {
     "kind": "literal",
-    "line": 37,
+    "line": 38,
     "value": [
       "PydanticAI",
       "GoogleADK",
@@ -191,9 +199,16 @@ These are independent declarations, not proof that all downloaded sources are pr
       "Supabase"
     ]
   },
+  "SOURCES_INLINE_PATH": {
+    "kind": "literal",
+    "line": 57,
+    "value": {
+      "DeepEval": "https://deepeval.com"
+    }
+  },
   "SOURCES_MULTI_LEVEL": {
     "kind": "literal",
-    "line": 46,
+    "line": 47,
     "value": [
       "Temporal"
     ]
@@ -207,7 +222,8 @@ These are independent declarations, not proof that all downloaded sources are pr
       "Prefect",
       "FastMCP",
       "McpProtocol",
-      "Kestra"
+      "Kestra",
+      "ConfidentAI"
     ]
   }
 }

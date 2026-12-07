@@ -34,7 +34,7 @@ inputs:
 variables:
   # Bulk sources use batch 25/workers 2; Anthropic (large docs) uploads separately
   # at 10/1 per VECTOR_DB_REFRESH_GUIDE.md "Pitfall 6".
-  bulk_sources: "FastMCP GoogleADK Grok Kestra LangChain McpProtocol OpenAI Prefect PydanticAI Supabase Temporal Vue Zep"
+  bulk_sources: "ConfidentAI DeepEval FastMCP GoogleADK Grok Kestra LangChain McpProtocol OpenAI Prefect PydanticAI Supabase Temporal Vue Zep"
 
 pluginDefaults:
   - type: io.kestra.plugin.jdbc.postgresql.Query

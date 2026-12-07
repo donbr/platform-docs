@@ -67,10 +67,12 @@ fastmcp deploy fastmcp-fastembed.json          # Deploy FastEmbed server
    - Generates `manifest.json` with download status
 
 2. **Split** (`split_llms_pages.py`)
-   - Three splitting strategies based on source format (exact source→strategy mapping lives in the `SOURCES_WITH_URL` / `SOURCES_HEADER_ONLY` / `SOURCES_MULTI_LEVEL` lists at the top of the file):
-     - URL Pattern: `# Title\nSource: URL` (LangChain, Anthropic, Prefect, FastMCP, McpProtocol)
-     - Header-Only: `# Title` (PydanticAI, GoogleADK)
+   - Five splitting strategies based on source format (exact source→strategy mapping lives in the `SOURCES_*` constants at the top of the file):
+     - URL Pattern: `# Title\nSource: URL`, `# Title\n\nURL: URL`, or `Source: URL\n\n# Title` (LangChain, Anthropic, Prefect, FastMCP, McpProtocol, Kestra, ConfidentAI)
+     - Header-Only: `# Title` (PydanticAI, GoogleADK, OpenAI, Vue, Supabase)
      - Multi-Level: `#` and `##` headers (Temporal)
+     - Grok: `===/path===` delimiters (Grok)
+     - Inline-Path: `# Title (/path)` mapped to a canonical base URL (DeepEval)
    - Pages shorter than `MIN_CONTENT_LENGTH` (200 chars) are **dropped** as API-reference stubs so they don't dominate top-k for short queries.
    - Outputs to `data/interim/pages/{Source}/*.json`
 

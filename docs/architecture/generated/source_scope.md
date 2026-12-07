@@ -6,12 +6,13 @@ Generated declarations; no runtime data or collection contents are inspected.
 
 | Module | Declaration | Sources |
 |---|---|---|
-| [scripts/download_llms_raw.py](../../../scripts/download_llms_raw.py) | SOURCES | Anthropic, Cursor, FastMCP, GoogleADK, Grok, Kestra, LangChain, McpProtocol, OpenAI, Prefect, PydanticAI, Supabase, Temporal, Vue |
+| [scripts/download_llms_raw.py](../../../scripts/download_llms_raw.py) | SOURCES | Anthropic, ConfidentAI, Cursor, DeepEval, FastMCP, GoogleADK, Grok, Kestra, LangChain, McpProtocol, OpenAI, Prefect, PydanticAI, Supabase, Temporal, Vue |
 | [scripts/fetch_sitemap_pages.py](../../../scripts/fetch_sitemap_pages.py) | SITEMAP_SOURCES | {'Zep': {'sitemap': 'https://help.getzep.com/sitemap.xml', 'exclude_segments': {'v2', 'v3', 'changelog'}, 'min_pages': 265}} (unresolved) |
-| [scripts/split_llms_pages.py](../../../scripts/split_llms_pages.py) | SOURCES_WITH_URL | Anthropic, FastMCP, Kestra, LangChain, McpProtocol, Prefect |
+| [scripts/split_llms_pages.py](../../../scripts/split_llms_pages.py) | SOURCES_WITH_URL | Anthropic, ConfidentAI, FastMCP, Kestra, LangChain, McpProtocol, Prefect |
 | [scripts/split_llms_pages.py](../../../scripts/split_llms_pages.py) | SOURCES_HEADER_ONLY | GoogleADK, OpenAI, PydanticAI, Supabase, Vue |
 | [scripts/split_llms_pages.py](../../../scripts/split_llms_pages.py) | SOURCES_MULTI_LEVEL | Temporal |
 | [scripts/split_llms_pages.py](../../../scripts/split_llms_pages.py) | SOURCES_GROK | Grok |
+| [scripts/split_llms_pages.py](../../../scripts/split_llms_pages.py) | SOURCES_INLINE_PATH | DeepEval |
 
 ## Declaration differences
 

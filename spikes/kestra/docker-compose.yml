@@ -15,7 +15,7 @@ services:
       POSTGRES_USER: kestra
       POSTGRES_PASSWORD: kestra
     ports:
-      - "127.0.0.1:5433:5432"   # localhost-only; 5432 is taken by agent-memory-postgres
+      - "127.0.0.1:${KESTRA_POSTGRES_PORT:-5434}:5432"   # localhost-only; 5432/5433 taken by other local Postgres stacks
     volumes:
       - pg_spike:/var/lib/postgresql/data
     healthcheck:
