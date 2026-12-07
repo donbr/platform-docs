@@ -31,6 +31,7 @@ cd spikes/kestra
 cp .env.example .env      # fill Qdrant/OpenAI keys + KESTRA_BASIC_AUTH_USERNAME/PASSWORD
 
 # 1) Postgres first, then apply the schema (both schemas must exist before Kestra migrates)
+#    Default host port is 5434 (override via KESTRA_POSTGRES_PORT in .env and match the port in PLATFORM_DOCS_DB_URL)
 docker compose up -d postgres
 sleep 5
 psql "$PLATFORM_DOCS_DB_URL" -f sql/001_orchestration_schema.sql

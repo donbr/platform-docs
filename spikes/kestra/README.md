@@ -10,7 +10,7 @@ that blocks a bad alias swap, Postgres-backed run telemetry, and optional
 
 | File | Role |
 |---|---|
-| `docker-compose.yml` | Dedicated local Postgres (`platform_docs`, host 5433) + Kestra (`v1.3-full`, port 8080) |
+| `docker-compose.yml` | Dedicated local Postgres (`platform_docs`, host port `${KESTRA_POSTGRES_PORT:-5434}`; keep `PLATFORM_DOCS_DB_URL` in `.env` matching if overridden) + Kestra (`v1.3.29`, port 8080) |
 | `sql/001_orchestration_schema.sql` | `orchestration` (telemetry) + `kestra_system` (Kestra internals) schemas |
 | `flows/platform_docs_poc.yaml` | The Kestra flow (`platform_docs.poc`) |
 | `poc_config.py` | Production-safety constants + `expected_doc_count` |

@@ -84,6 +84,18 @@ SOURCES = {
         'https://kestra.io/llms.txt',
         'https://kestra.io/llms-full.txt',
     ),
+    # DeepEval open-source LLM evaluation framework. Uses `# Title (/docs/slug)`
+    # page headers -> SOURCES_INLINE_PATH split strategy.
+    'DeepEval': (
+        'https://deepeval.com/llms.txt',
+        'https://deepeval.com/llms-full.txt',
+    ),
+    # Confident AI platform docs. Uses `Source: URL` followed by `# Title`
+    # -> SOURCES_WITH_URL split strategy (source-first pattern).
+    'ConfidentAI': (
+        'https://www.confident-ai.com/docs/llms.txt',
+        'https://www.confident-ai.com/llms-full.txt',
+    ),
 }
 
 # Output directory

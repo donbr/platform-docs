@@ -2,6 +2,8 @@
   "_comment": "Per-source page floors for the promotion gate. Set to ~80% of observed counts so normal upstream churn passes but a collapse fails. Update deliberately when a source legitimately shrinks.",
   "floors": {
     "Anthropic": 1280,
+    "ConfidentAI": 770,
+    "DeepEval": 220,
     "FastMCP": 140,
     "GoogleADK": 190,
     "Grok": 115,

@@ -115,3 +115,17 @@ class TestUploaderValidation:
 
         assert len(docs) == 1
         assert docs[0].metadata["source_name"] == "Source"
+
+    def test_create_payload_index_registers_source_name_keyword(self, module_name, dim, embed_attr):
+        from qdrant_client.models import PayloadSchemaType
+
+        uploader = importlib.import_module(module_name)
+        client = Mock()
+
+        uploader.create_payload_index(client, "test-col")
+
+        client.create_payload_index.assert_called_once_with(
+            collection_name="test-col",
+            field_name="metadata.source_name",
+            field_schema=PayloadSchemaType.KEYWORD,
+        )

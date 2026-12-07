@@ -428,7 +428,7 @@ def source_scope(data: dict) -> str:
         for name, value in module["constants"].items():
             if name == "SOURCES" or name in {
                 "SOURCES_WITH_URL", "SOURCES_HEADER_ONLY", "SOURCES_MULTI_LEVEL",
-                "SOURCES_GROK", "SITEMAP_SOURCES"}:
+                "SOURCES_GROK", "SOURCES_INLINE_PATH", "SITEMAP_SOURCES"}:
                 literal = value.get("value")
                 names = sorted(literal) if isinstance(literal, (dict, list)) else []
                 declarations.append((module["path"], name, value))

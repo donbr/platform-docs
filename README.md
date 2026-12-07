@@ -4,7 +4,7 @@ Semantic documentation search via Qdrant vector store and FastMCP servers.
 
 ## Overview
 
-This project provides an ETL pipeline and MCP servers for semantic search over developer documentation from multiple sources (Anthropic, LangChain, Prefect, FastMCP, PydanticAI, Zep, McpProtocol, Temporal, GoogleADK, and more).
+This project provides an ETL pipeline and MCP servers for semantic search over developer documentation from multiple sources (Anthropic, LangChain, Prefect, FastMCP, PydanticAI, Zep, McpProtocol, Temporal, GoogleADK, DeepEval, ConfidentAI, and more).
 
 **Two MCP Servers:**
 - `platform-docs` - OpenAI embeddings (text-embedding-3-small, 1536d)

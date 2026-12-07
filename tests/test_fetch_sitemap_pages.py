@@ -3,7 +3,7 @@ import json
 
 from scripts.download_llms_raw import SOURCES
 from scripts.split_llms_pages import (
-    SOURCES_GROK, SOURCES_HEADER_ONLY, SOURCES_MULTI_LEVEL, SOURCES_WITH_URL,
+    SOURCES_GROK, SOURCES_HEADER_ONLY, SOURCES_INLINE_PATH, SOURCES_MULTI_LEVEL, SOURCES_WITH_URL,
 )
 from scripts.fetch_sitemap_pages import SITEMAP_SOURCES, parse_page, parse_sitemap, select_urls, write_pages
 
@@ -159,14 +159,26 @@ def test_sitemap_sources_are_not_also_llms_txt_sources():
 
 
 def test_sitemap_sources_have_no_split_strategy():
-    all_split = set(SOURCES_WITH_URL) | set(SOURCES_HEADER_ONLY) | set(SOURCES_MULTI_LEVEL) | set(SOURCES_GROK)
+    all_split = (
+        set(SOURCES_WITH_URL)
+        | set(SOURCES_HEADER_ONLY)
+        | set(SOURCES_MULTI_LEVEL)
+        | set(SOURCES_GROK)
+        | set(SOURCES_INLINE_PATH)
+    )
     assert not (set(SITEMAP_SOURCES) & all_split)
 
 
 def test_every_downloaded_source_still_has_a_split_strategy():
     """Guards the Cursor-class defect: a source that downloads but never splits
     reaches Qdrant not at all."""
-    all_split = set(SOURCES_WITH_URL) | set(SOURCES_HEADER_ONLY) | set(SOURCES_MULTI_LEVEL) | set(SOURCES_GROK)
+    all_split = (
+        set(SOURCES_WITH_URL)
+        | set(SOURCES_HEADER_ONLY)
+        | set(SOURCES_MULTI_LEVEL)
+        | set(SOURCES_GROK)
+        | set(SOURCES_INLINE_PATH)
+    )
     assert set(SOURCES) - all_split == {"Cursor"}, (
         "A downloaded source has no split strategy. Cursor is the known, tracked "
         "instance; anything else here is a new silent-drop defect."

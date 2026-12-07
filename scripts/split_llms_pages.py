@@ -31,6 +31,7 @@ SOURCES_WITH_URL = [
     'FastMCP',
     'McpProtocol',
     'Kestra',  # `# Title` + blank line + `URL:` format (matches the ALT pattern)
+    'ConfidentAI',  # `Source: URL` followed by `# Title` (matches the SOURCE_FIRST pattern)
 ]
 
 # Sources with header-only pattern (no Source: line)
@@ -52,6 +53,11 @@ SOURCES_GROK = [
     'Grok',
 ]
 
+# Sources with `# Title (/path)` inline-path headers, mapped to their canonical base URL.
+SOURCES_INLINE_PATH = {
+    'DeepEval': 'https://deepeval.com',
+}
+
 # Minimum content length (chars) for a page to be kept. Pages below this are
 # considered API-reference stubs (e.g., gofastmcp.com/python-sdk/...-__init__)
 # and would otherwise dominate top-k for short technical queries.
@@ -63,6 +69,12 @@ PAGE_PATTERN_WITH_URL = re.compile(r'^# (.+)$\nSource: (https?://[^\n]+)', re.MU
 
 # Pattern 1b: # Title followed by blank line then URL: (Anthropic new format)
 PAGE_PATTERN_WITH_URL_ALT = re.compile(r'^# (.+)$\n\nURL: (https?://[^\n]+)', re.MULTILINE)
+
+# Pattern 1c: Source: URL followed by blank line(s) and # Title (ConfidentAI format)
+PAGE_PATTERN_SOURCE_FIRST = re.compile(
+    r'^(?:---\n+)?Source:\s+(https?://[^\s]+)\n+# (.+)$',
+    re.MULTILINE,
+)
 
 # Pattern 2: # Title at start of line (outside code blocks)
 PAGE_PATTERN_HEADER_ONLY = re.compile(r'^# (.+)$', re.MULTILINE)
@@ -76,6 +88,9 @@ PAGE_PATTERN_GROK = re.compile(r'^===/(.+?)===$', re.MULTILINE)
 
 # Base URL used to rebuild canonical source URLs from Grok delimiter paths.
 GROK_BASE_URL = 'https://docs.x.ai/'
+
+# Pattern 5: # Title (/docs/slug) inline-path page header (DeepEval format).
+PAGE_PATTERN_INLINE_PATH = re.compile(r'^# (.+?)\s+\((/[^)\s]+)\)\s*$', re.MULTILINE)
 
 
 FENCE_LINE_PATTERN = re.compile(r'^ {0,3}(`{3,}|~{3,})(.*)$')
@@ -118,9 +133,10 @@ def neutralize_code_block_headers(content: str) -> str:
 def split_with_url_pattern(content: str) -> list[dict]:
     """Split content using # Title + Source: URL pattern (tries multiple formats).
 
-    Supports two formats:
+    Supports three formats:
     1. Original: # Title\\nSource: URL
-    2. Anthropic new: # Title\\n\\nURL: URL
+    2. Anthropic/Kestra: # Title\\n\\nURL: URL
+    3. Source-first (ConfidentAI): Source: URL\\n\\n# Title
 
     Args:
         content: Full text content of llms-full.txt
@@ -129,22 +145,30 @@ def split_with_url_pattern(content: str) -> list[dict]:
         List of page dicts with title, source_url, and content
     """
     pages = []
+    title_group, url_group = 1, 2
+    source_text = content
 
     # Try original pattern first
-    matches = list(PAGE_PATTERN_WITH_URL.finditer(content))
+    matches = list(PAGE_PATTERN_WITH_URL.finditer(source_text))
 
-    # If no matches, try alternate pattern (Anthropic format)
+    # If no matches, try alternate pattern (Anthropic/Kestra format)
     if not matches:
-        matches = list(PAGE_PATTERN_WITH_URL_ALT.finditer(content))
+        matches = list(PAGE_PATTERN_WITH_URL_ALT.finditer(source_text))
+
+    # If still no matches, try source-first pattern (ConfidentAI format)
+    if not matches:
+        source_text = neutralize_code_block_headers(content)
+        matches = list(PAGE_PATTERN_SOURCE_FIRST.finditer(source_text))
+        title_group, url_group = 2, 1
 
     for i, match in enumerate(matches):
         content_start = match.end()
-        content_end = matches[i + 1].start() if i + 1 < len(matches) else len(content)
-        page_content = content[content_start:content_end].strip()
+        content_end = matches[i + 1].start() if i + 1 < len(matches) else len(source_text)
+        page_content = source_text[content_start:content_end].strip()
 
         pages.append({
-            'title': match.group(1).strip(),
-            'source_url': match.group(2).strip(),
+            'title': match.group(title_group).strip(),
+            'source_url': match.group(url_group).strip(),
             'content': page_content,
             'content_length': len(page_content),
         })
@@ -310,7 +334,38 @@ def split_with_grok_pattern(content: str) -> list[dict]:
     return pages
 
 
-def process_source(source_name: str, use_header_only: bool = False, use_multi_level: bool = False, use_grok: bool = False) -> dict:
+def split_with_inline_path_pattern(content: str, base_url: str) -> list[dict]:
+    """Split content using `# Title (/path)` inline-path headers (e.g. DeepEval).
+
+    Neutralizes fenced code blocks first so Python `# ` comments cannot match.
+    """
+    content_neutralized = neutralize_code_block_headers(content)
+    matches = list(PAGE_PATTERN_INLINE_PATH.finditer(content_neutralized))
+    base = base_url.rstrip('/')
+    pages = []
+
+    for i, match in enumerate(matches):
+        content_start = match.end()
+        content_end = matches[i + 1].start() if i + 1 < len(matches) else len(content_neutralized)
+        page_content = content_neutralized[content_start:content_end].strip()
+
+        pages.append({
+            'title': match.group(1).strip(),
+            'source_url': base + match.group(2).strip(),
+            'content': page_content,
+            'content_length': len(page_content),
+        })
+
+    return pages
+
+
+def process_source(
+    source_name: str,
+    use_header_only: bool = False,
+    use_multi_level: bool = False,
+    use_grok: bool = False,
+    inline_path_base_url: str | None = None,
+) -> dict:
     """Process a single source's llms-full.txt file.
 
     Args:
@@ -318,6 +373,7 @@ def process_source(source_name: str, use_header_only: bool = False, use_multi_le
         use_header_only: If True, use header-only pattern instead of URL pattern
         use_multi_level: If True, use multi-level header pattern (# and ##)
         use_grok: If True, use Grok ===/path=== delimiter pattern
+        inline_path_base_url: If set, use `# Title (/path)` pattern with this base URL
 
     Returns:
         Dict with processing results
@@ -336,7 +392,10 @@ def process_source(source_name: str, use_header_only: bool = False, use_multi_le
     content = input_path.read_text(encoding='utf-8')
 
     # Split into pages using appropriate pattern
-    if use_grok:
+    if inline_path_base_url:
+        pages = split_with_inline_path_pattern(content, inline_path_base_url)
+        pattern_type = 'inline_path'
+    elif use_grok:
         pages = split_with_grok_pattern(content)
         pattern_type = 'grok'
     elif use_multi_level:
@@ -487,8 +546,29 @@ def main():
         else:
             print(f'✗ {result.get("error", "unknown error")}')
 
+    # Process sources with `# Title (/path)` inline-path pattern
+    print()
+    print('=== Sources with inline-path pattern (# Title (/path)) ===')
+    for source, base_url in SOURCES_INLINE_PATH.items():
+        print(f'Processing {source}...', end=' ')
+        result = process_source(source, inline_path_base_url=base_url)
+        results[source] = result
+
+        if result['status'] == 'success':
+            print(f'✓ {result["page_count"]} pages ({result["avg_size_chars"]:.0f} chars avg, '
+                  f'{result["pages_dropped"]} stubs dropped)')
+            total_pages += result['page_count']
+        else:
+            print(f'✗ {result.get("error", "unknown error")}')
+
     # Write overall manifest
-    all_sources = SOURCES_WITH_URL + SOURCES_HEADER_ONLY + SOURCES_MULTI_LEVEL + SOURCES_GROK
+    all_sources = (
+        SOURCES_WITH_URL
+        + SOURCES_HEADER_ONLY
+        + SOURCES_MULTI_LEVEL
+        + SOURCES_GROK
+        + list(SOURCES_INLINE_PATH)
+    )
     overall_manifest = {
         'sources_processed': len([r for r in results.values() if r['status'] == 'success']),
         'total_pages': total_pages,
